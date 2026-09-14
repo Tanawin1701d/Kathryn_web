@@ -138,8 +138,8 @@ end-to-end with a real example and its emitted Verilog.
 
 **Getting started**
 
-- [Installation](/userbook/getting-started/installation/) — building the
-  Rust extension and installing the Python package.
+- [Installation](/userbook/getting-started/installation/) — `pip install
+  kathryn`, or a source build with maturin.
 - [Quickstart](/userbook/getting-started/quickstart/) — a complete module,
   from Python source to emitted Verilog.
 
@@ -182,6 +182,6 @@ section of this site.
 
 ## Where next
 
-Head to [Installation](/userbook/getting-started/installation/) to build
+Head to [Installation](/userbook/getting-started/installation/) to install
 Kathryn, then the [Quickstart](/userbook/getting-started/quickstart/) to
 compile your first module.

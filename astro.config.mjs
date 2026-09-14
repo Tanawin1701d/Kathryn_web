@@ -11,6 +11,7 @@ import mermaid from 'astro-mermaid';
 // ---------------------------------------------------------------------------
 export const LINKS = {
   github: 'https://github.com/Tanawin1701d/Kathryn',
+  pypi: 'https://pypi.org/project/kathryn/', // the released `kathryn` package (Rust core prebuilt)
   cppBook: '/cppbook/getting-started/introduction/', // the legacy C++ Kathryn (internal)
 };
 
@@ -66,6 +67,7 @@ export default defineConfig({
       },
       social: [
         { icon: 'github', label: 'GitHub', href: LINKS.github },
+        { icon: 'seti:python', label: 'Kathryn on PyPI', href: LINKS.pypi },
         { icon: 'open-book', label: 'Kathryn C++ book (Legacy)', href: LINKS.cppBook },
       ],
       head: [

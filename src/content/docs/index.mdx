@@ -192,6 +192,19 @@ public:
 };
 ```
 
+## Install
+
+Kathryn is on PyPI. The wheels carry the Rust core already compiled, so
+Python 3.9+ is the only requirement — no Rust toolchain, no build step:
+
+```bash
+pip install kathryn
+```
+
+`pip install "kathryn[sim]"` adds the simulation stack (cocotb and Verilator).
+Platforms without a wheel, and work on Kathryn itself, build from source with
+maturin — see [Installation](/userbook/getting-started/installation/).
+
 ## The rest of the toolbox
 
 <CardGrid>
@@ -284,6 +297,11 @@ original C++ edition.
     title="GitHub"
     description="Source, issues, and contributions."
     href="https://github.com/Tanawin1701d/Kathryn"
+  />
+  <LinkCard
+    title="PyPI"
+    description="The released kathryn package — pip install kathryn."
+    href="https://pypi.org/project/kathryn/"
   />
   <LinkCard
     title="Kathryn C++ book (Legacy)"

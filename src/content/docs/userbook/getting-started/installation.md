@@ -1,13 +1,16 @@
 ---
 title: Installation
-description: Build the Rust extension from source with maturin and install the kathryn Python package.
+description: Install the kathryn package from PyPI, or build the Rust extension from source with maturin.
 ---
 
 Kathryn is a mixed Rust/Python project: the compiler core is a Rust crate, and
 the Python DSL is a thin package that loads the compiled core as a native
-extension (`kathryn._kathryn`). Kathryn is currently installed by **building
-from source** with [maturin](https://www.maturin.rs/); there is no prebuilt
-package to download.
+extension (`kathryn._kathryn`). The published wheels carry that core **already
+built**, so the normal install is one pip command and needs no Rust toolchain:
+
+```bash
+pip install kathryn
+```
 
 :::caution[Rewrite status]
 This book documents the **Rust + Python rewrite** of Kathryn. The rewrite is
@@ -17,9 +20,68 @@ evaluation. The paper-evaluated, verified implementation is the C++ version —
 see the [Kathryn C++ book](/cppbook/getting-started/introduction/).
 :::
 
-## Prerequisites
+## Install from PyPI
 
-You need three things on your machine:
+The package is [`kathryn` on PyPI](https://pypi.org/project/kathryn/); the
+current release is **0.1.0** (first release, September 2026). Python 3.9 or
+newer is the only requirement — the package declares
+`requires-python = ">=3.9"`.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+
+pip install kathryn
+```
+
+To also pull in the simulation stack used by the end-to-end tests
+([cocotb](https://www.cocotb.org/) and a Verilator wheel), install the `sim`
+extra:
+
+```bash
+pip install "kathryn[sim]"
+```
+
+The `dev` extra (`pip install "kathryn[dev]"`) adds `pytest`. Neither extra is
+needed to write a design and emit Verilog.
+
+At a glance, the install path from a Python interpreter to a working import:
+
+```mermaid
+flowchart TB
+    U["Python 3.9+"] --> P["pip install kathryn<br/>(wheel: Rust core already built)"]
+    P --> V["Verify: import kathryn"]
+    U --> N["No wheel for your platform,<br/>or you are working on Kathryn itself"]
+    N --> T["Rust toolchain plus maturin"]
+    T --> A["maturin develop --release<br/>(into active venv)"]
+    T --> B["maturin build --release"]
+    B --> W["pip install target/wheels/kathryn-*.whl"]
+    A --> V
+    W --> V
+    V --> Q["Optional: pytest py/tests"]
+```
+
+### Wheel coverage
+
+Release 0.1.0 ships wheels for:
+
+| Platform            | Interpreters                                          |
+| ------------------- | ----------------------------------------------------- |
+| Linux x86-64        | CPython 3.9–3.15, PyPy 3.11 (manylinux 2.17+)         |
+| Linux aarch64       | CPython 3.9–3.14, PyPy 3.11 (manylinux 2.17+)         |
+| macOS x86-64 (10.12+) | CPython 3.9, 3.11–3.14                              |
+| macOS arm64 (11.0+) | CPython 3.9, 3.11–3.14                                |
+| Windows x86-64      | CPython 3.9–3.14                                      |
+
+A few combinations have no wheel — CPython 3.10 on macOS, and CPython 3.15
+outside Linux x86-64. There pip falls back to the source distribution and
+compiles the Rust core, which needs the toolchain described below.
+
+## Build from source
+
+Build from source when you are working on Kathryn itself, when you want a
+change that is not released yet, or when your platform has no wheel. You need
+two more things on your machine:
 
 - **A Rust toolchain.** The crate uses the Rust 2024 edition, so install a
   recent stable Rust via [rustup](https://rustup.rs/):
@@ -29,8 +91,6 @@ You need three things on your machine:
   rustup update stable
   ```
 
-- **Python 3.9 or newer** (the package declares `requires-python = ">=3.9"`).
-
 - **maturin 1.7 or newer** (`maturin>=1.7,<2.0`), the build backend that
   compiles the Rust extension and packages it together with the pure-Python
   layer:
@@ -39,27 +99,12 @@ You need three things on your machine:
   pip install "maturin>=1.7,<2.0"
   ```
 
-## Get the source
-
 Clone (or otherwise obtain) the Kathryn repository and work from its root —
 the directory containing `Cargo.toml` and `pyproject.toml`. Note that the
 Rust *crate* is named `Kathryn2`, but the Python *package* you import is
 plain `kathryn`.
 
-At a glance, the install path from prerequisites to a working import:
-
-```mermaid
-flowchart TB
-    P["Prerequisites<br/>(Rust, Python 3.9+, maturin)"] --> S["Get the source<br/>(repo root)"]
-    S --> A["Option A: maturin develop --release<br/>(into active venv)"]
-    S --> B["Option B: maturin build --release<br/>(produce wheel)"]
-    B --> W["pip install target/wheels/kathryn-*.whl"]
-    A --> V["Verify: import kathryn"]
-    W --> V
-    V --> T["Optional: pytest py/tests"]
-```
-
-## Option A: develop install (recommended)
+### Option A: develop install (recommended)
 
 `maturin develop` compiles the extension and installs the `kathryn` package
 directly into the **currently active virtual environment**, so create and
@@ -80,7 +125,7 @@ builds the Rust core with optimizations turned on.
 Re-run `maturin develop` after changing the Rust source; pure-Python changes
 under `py/kathryn/` are picked up without a rebuild in a develop install.
 
-## Option B: build a wheel
+### Option B: build a wheel
 
 To produce an installable wheel (for example to install into another
 environment or machine):
@@ -123,8 +168,9 @@ each other correctly.
 
 ## Run the test suite (optional)
 
-The repository ships a smoke-test suite for the Python DSL. After
-`maturin develop`:
+The test suites live in the repository, so they need a source checkout even if
+you installed the package from PyPI. The smoke-test suite covers the Python
+DSL:
 
 ```bash
 pip install pytest
@@ -152,6 +198,9 @@ verification harness. `pytest py/tests` alone needs no Verilog simulator.
 
 ## Troubleshooting
 
+- **pip starts compiling Rust** — there is no wheel for your interpreter and
+  platform, so pip fell back to the source distribution. Install a Rust
+  toolchain (above), or use an interpreter version that has a wheel.
 - **`maturin develop` complains about a missing virtualenv** — it refuses to
   install into a system Python. Activate a venv (or conda env) first.
 - **`import kathryn` fails with an extension import error** — the native

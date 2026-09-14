@@ -365,6 +365,13 @@ The native extension is built as `kathryn._kathryn` and dropped inside the
 pure-Python package `py/kathryn/`. The `#[pymodule]` function is therefore
 named `_kathryn` — its name must match the last `module-name` component.
 
+Releases go out as prebuilt wheels on
+[PyPI](https://pypi.org/project/kathryn/), so a user's `pip install kathryn`
+needs no Rust toolchain. The `.github/workflows/wheels.yml` workflow builds
+the Linux / macOS / Windows matrix with `maturin-action`, runs `py/tests`
+against the built wheel, and publishes on a version tag through PyPI trusted
+publishing (OIDC — no token is stored in the repository).
+
 Without maturin, a manual dev loop also works: `cargo build --features
 python`, then copy `target/debug/libkathryn.so` into the package. **Copy to
 the ABI-tagged name, not just `_kathryn.so`** — if a previous install left
