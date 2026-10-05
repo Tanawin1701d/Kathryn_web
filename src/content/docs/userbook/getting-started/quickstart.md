@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Compile your first Kathryn module — from a Python Module class to emitted Verilog, step by step.
+description: Compile your first Kathryn module, from a Python Module class to emitted Verilog, step by step.
 ---
 
 This page walks through a complete, minimal design: two registers updated in
@@ -48,7 +48,7 @@ Every piece of hardware in Kathryn lives inside a module. You describe one by
 subclassing `Module` and tagging methods with two decorators:
 
 - `@init` methods **declare hardware**. They run eagerly, when the module is
-  instantiated, inside the module's scope — so every `reg(...)`, `wire(...)`,
+  instantiated, inside the module's scope, so every `reg(...)`, `wire(...)`,
   or `val(...)` you create there is attached to this module.
 - `@flow` methods **describe behavior**. They are *deferred*: instantiating
   the module only registers them, and they run later during the global build.
@@ -78,8 +78,8 @@ def com_declare(self):
 
 Three components are declared:
 
-- `reg(8, "x")` and `reg(8, "y")` — two 8-bit clocked registers.
-- `val(8, 48, "simple_val")` — an 8-bit **constant** with value 48.
+- `reg(8, "x")` and `reg(8, "y")`: two 8-bit clocked registers.
+- `val(8, 48, "simple_val")`: an 8-bit **constant** with value 48.
 
 The name argument is optional everywhere; Kathryn auto-generates names
 (`reg0`, `reg1`, …) if you omit it. Explicit names just make the emitted
@@ -103,11 +103,11 @@ def my_flow(self):
 Two things are happening here:
 
 - `with seq():` opens a **sequential flow block**. Statements inside it
-  execute as consecutive steps, one per clock cycle — a small sequencer is
+  execute as consecutive steps, one per clock cycle. A small sequencer is
   built out of real state registers.
 - `|=` is Kathryn's **clocked assignment** operator: "on this step's clock
   edge, load the right-hand side into the register." (Wires use `*=` for
-  combinational assignment instead — see
+  combinational assignment instead; see
   [Assignment](/userbook/core/assignment/).)
 
 So the behavior is: on step 1, `x` latches 48; on step 2, `y` latches `x`.
@@ -151,7 +151,7 @@ flowchart LR
 ```
 
 :::caution
-`emit_verilog` *consumes* the model — the arena is moved into the backend, and
+`emit_verilog` *consumes* the model. The arena is moved into the backend, and
 the session is left empty afterwards. To build again in the same process,
 start over with `reset()` and re-instantiate your modules.
 :::
@@ -213,7 +213,7 @@ What to notice:
 
 - **Your components are there, by name.** `REG_x_1`, `REG_y_2`, and
   `VAL_simple_val_3 = 8'h30` (48 in hex) are exactly the `reg` and `val`
-  objects you declared — nothing was inferred or optimized away.
+  objects you declared. Nothing was inferred or optimized away.
 - **The `seq` block became state registers.** The `SR_ST_seq_state_*`
   registers are the sequencer: one state bit per step, each enabling its
   step's assignment for one cycle and then handing off to the next. This is
@@ -234,16 +234,16 @@ In the Kathryn repository, each `test/model/tc*.py` file pairs a model like
 this one with a [cocotb](https://www.cocotb.org/) testbench that drives `clk`
 and `mrst` and checks the outputs cycle by cycle. For this design the
 testbench asserts `mrst` for two cycles, releases it, and then observes
-`my_x` latch 48 one step before `my_y` does — matching the two-step `seq`
+`my_x` latch 48 one step before `my_y` does, matching the two-step `seq`
 exactly.
 
 ## Where next
 
-- [Signals](/userbook/core/signals/) — everything you can declare in `@init`.
-- [Expressions](/userbook/core/expressions/) — building logic with operators
+- [Signals](/userbook/core/signals/): everything you can declare in `@init`.
+- [Expressions](/userbook/core/expressions/): building logic with operators
   and slices.
-- [Assignment](/userbook/core/assignment/) — the `|=` / `*=` rules in full.
-- [Seq & Par](/userbook/flow/seq-and-par/) — sequential and parallel flow
+- [Assignment](/userbook/core/assignment/): the `|=` / `*=` rules in full.
+- [Seq & Par](/userbook/flow/seq-and-par/): sequential and parallel flow
   blocks in depth.
-- [Building & Emitting](/userbook/modules/building-and-emitting/) — the build
+- [Building & Emitting](/userbook/modules/building-and-emitting/): the build
   pipeline beyond `build_model`.

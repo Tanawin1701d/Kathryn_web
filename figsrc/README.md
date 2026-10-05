@@ -1,6 +1,6 @@
 # Figure sources
 
-`mainFigRepo.drawio` — 40-page draw.io file, the **source of truth** for the
+`mainFigRepo.drawio`: 40-page draw.io file, the **source of truth** for the
 line-art figures exported to `src/assets/cppbook/`.
 
 | Exported PNG                  | draw.io page           |
@@ -27,7 +27,7 @@ In draw.io: **File → Export as → PNG** with
   wide)
 - **Transparent Background ON** for line art (OFF for charts/screenshots)
 - **Border Width 10**
-- **UNCHECK "Include a copy of my diagram"** — that checkbox embeds the whole
+- **UNCHECK "Include a copy of my diagram"**. That checkbox embeds the whole
   multi-page XML into the PNG as a `tEXt` chunk (~1 MB per file, 85–95 % of
   the old file weight)
 

@@ -5,15 +5,15 @@ description: seq, par, par_auto, and par_no_sync blocks.
 
 Flow blocks are the scheduling primitives of Kathryn. You write them as Python
 context managers inside a `@flow` method; every assignment placed inside a block
-attaches to that block, and the block decides **when** — on which clock
-cycles — those assignments fire. This page covers the two skeleton blocks that
+attaches to that block, and the block decides **when** (on which clock
+cycles) those assignments fire. This page covers the two skeleton blocks that
 everything else nests inside: `seq` and `par`.
 
 See the [Flow Control introduction](/userbook/flow/introduction/) for the
 `c-`/`s-`/`z-`/`p-` naming convention that applies to every block on this page
 and beyond, plus a summary table of every flow block Kathryn has.
 
-## `seq` — one operation per cycle
+## `seq`: one operation per cycle
 
 A `seq` block runs its contents in order, one step per clock cycle. Each direct
 assignment (or nested sub-block) gets its own state in a chain; when a state's
@@ -40,15 +40,15 @@ class tc1_seq_simple(Module):
             self.y |= self.x            # cycle 2: y <= x
 ```
 
-`|=` is the **clocked** assignment operator (`*=` is the combinational one —
+`|=` is the **clocked** assignment operator (`*=` is the combinational one;
 see [Assignment](/userbook/core/assignment/)). Cycle by cycle, after the
 master reset `mrst` is released:
 
-1. **Edge 1** — the internal `start` pulse sets the first sequence state bit
+1. **Edge 1**: the internal `start` pulse sets the first sequence state bit
    `seq_state_0`.
-2. **Edge 2** — `seq_state_0` is high, so `x <= 48` latches; the chain advances
+2. **Edge 2**: `seq_state_0` is high, so `x <= 48` latches; the chain advances
    (`seq_state_1 <= seq_state_0`).
-3. **Edge 3** — `seq_state_1` is high, so `y <= x` latches. Because `x` already
+3. **Edge 3**: `seq_state_1` is high, so `y <= x` latches. Because `x` already
    latched on the previous edge, `y` receives 48.
 
 The emitted Verilog makes the state chain explicit. Each assignment is guarded
@@ -88,14 +88,14 @@ stateDiagram-v2
 :::note
 Registers with no `reset(...)` read as `X` in simulation until their first
 latch. Give a register a reset value if downstream logic reads it before the
-flow writes it — see [Reset & Defaults](/userbook/core/reset-and-defaults/).
+flow writes it. See [Reset & Defaults](/userbook/core/reset-and-defaults/).
 :::
 
-## `par` / `par_auto` — concurrent operations
+## `par` / `par_auto`: concurrent operations
 
 A `par_auto` block runs its contents **at the same time**. All direct
 assignments inside it are merged under one shared state, so they all latch on
-the same clock edge. `par` is simply an alias for `par_auto` — both build the
+the same clock edge. `par` is simply an alias for `par_auto`. Both build the
 same auto-synchronized parallel block.
 
 Adapted from `tc2_par`:
@@ -120,12 +120,12 @@ numbers of cycles. The variants differ in how the block decides it is finished
 (which matters when the `par` sits inside a `seq` that must continue
 afterwards):
 
-- **`par_auto`** — the exit is auto-synchronized. If the branches take the same
+- **`par_auto`**: the exit is auto-synchronized. If the branches take the same
   statically known number of cycles, the block exits with them and no extra
   hardware is needed; if their lengths differ, the compiler inserts a
   synchronizer node so the block's exit fires only after **every** branch has
   finished.
-- **`par_no_sync`** — no synchronizer is inserted. With branches of differing
+- **`par_no_sync`**: no synchronizer is inserted. With branches of differing
   length the exit is the OR of the branch exits, so the enclosing flow moves on
   as soon as **any** branch completes.
 
@@ -171,6 +171,6 @@ Skeleton blocks nest freely: a `seq` step may be a whole `par` block (which
 counts as one step lasting as long as its slowest branch), and a `par` branch
 may be a whole `seq` chain. The `cif`/`sif` conditionals and the loop blocks
 ([Conditionals](/userbook/flow/conditionals/), [Loops](/userbook/flow/loops/))
-automatically open an inner skeleton for you — a `seq` when nested in a `seq`,
-a parallel skeleton when nested in a `par` — so their bodies behave like the
+automatically open an inner skeleton for you (a `seq` when nested in a `seq`,
+a parallel skeleton when nested in a `par`), so their bodies behave like the
 enclosing context.

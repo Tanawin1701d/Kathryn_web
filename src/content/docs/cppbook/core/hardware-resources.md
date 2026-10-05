@@ -1,6 +1,6 @@
 ---
 title: "Hardware resources"
-description: The declaration macros for registers, wires, constants, and memory — plus bit slicing.
+description: The declaration macros for registers, wires, constants, and memory, plus bit slicing.
 ---
 
 Kathryn provides a small set of hardware resource types, most mirroring their
@@ -19,20 +19,20 @@ flowchart TB
     R --> mem["mMem(name, depth, width) - memory block"]
 ```
 
-## `mReg` — clocked register
+## `mReg`: clocked register
 
 ```cpp
 mReg(a, 1);   // 1-bit register named a
 mReg(freenum, RRF_SEL + 1);
 ```
 
-`mReg(name, bits)` builds a `Reg` — a flip-flop-backed register. It is the
+`mReg(name, bits)` builds a `Reg`, a flip-flop-backed register. It is the
 canonical CCO target: an Edge Assignment `<<=` updates it on the next clock
 edge, and a Level Assignment `=` drives it combinationally. Registers can be
 given a reset value with `.makeResetEvent(value)`
 (`src/model/hwComponent/register/register.h`).
 
-## `mWire` — combinational wire
+## `mWire`: combinational wire
 
 ```cpp
 mWire(renameReqSize, 2);
@@ -43,7 +43,7 @@ may be assigned within any procedural block. It carries a value
 combinationally (its input-value trigger is "All Source Change") and has no
 clocked storage.
 
-## `mVal` — constants
+## `mVal`: constants
 
 ```cpp
 mVal(hf1, 8, 36);          // 8-bit constant, value 36
@@ -51,22 +51,22 @@ mVal(RRF_ENTRIES, RRF_SEL + 1, RRF_NUM);
 ```
 
 `mVal(name, bits, value)` builds a read-only `Val` constant. A `Val` cannot be
-an assignment destination — both `<<=` and `=` assert
+an assignment destination. Both `<<=` and `=` assert
 (`src/model/hwComponent/value/value.h`).
 
-## `mMem` — memory block
+## `mMem`: memory block
 
 ```cpp
 mMem(name, depth, width);
 ```
 
-`mMem(name, depth, width)` builds a `MemBlock` — addressable storage of `depth`
+`mMem(name, depth, width)` builds a `MemBlock`: addressable storage of `depth`
 entries, each `width` bits (`src/model/hwComponent/memBlock/MemBlock.h`:
 `MemBlock(ull depth, int width)`). A `MemBlock` is not read or written directly;
 you index it with `operator[]` to obtain a `MemBlockEleHolder` access element:
 
 - `mem[index]` used as a value is a **read** element.
-- `mem[index] <<= data` is a **clocked write** — memory writes are
+- `mem[index] <<= data` is a **clocked write**. Memory writes are
   edge-triggered (the update trigger is the pos/neg clock edge).
 
 ## Bit widths and value size
@@ -92,7 +92,7 @@ destination or a read source.
 
 ## Where next
 
-- [Assignments and expressions](/cppbook/core/assignments-and-expressions/) —
+- [Assignments and expressions](/cppbook/core/assignments-and-expressions/):
   which resources accept `<<=` versus `=`, and building expressions.
-- [Modules and flow](/cppbook/core/modules-and-flow/) — how these fields live
+- [Modules and flow](/cppbook/core/modules-and-flow/): how these fields live
   inside a `Module`.

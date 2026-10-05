@@ -10,19 +10,19 @@ clock time the *condition check* costs:
 | ------ | ----- | ----------------------- | ----------- |
 | `cif` / `cselif` / `cselse` | combinational | 0 cycles (body still takes its own cycles) | branch inside a sequence without paying for the test |
 | `sif` (+ `cselif` / `cselse`) | sampled sequentially | 1 extra cycle to register the condition | pipeline the test off the critical path |
-| `zif` / `zelif` / `zelse` | pure gating logic | 0 cycles — the whole construct is combinational gating | drive wires or gate a single register write |
+| `zif` / `zelif` / `zelse` | pure gating logic | 0 cycles; the whole construct is combinational gating | drive wires or gate a single register write |
 
-The condition argument is any 1-bit `SignalRef` — an input wire, a comparison
+The condition argument is any 1-bit `SignalRef`: an input wire, a comparison
 expression such as `self.x < self.limit`, or a bit-slice like `cond[0]`.
 
 You can write assignments directly inside any branch. For the `cif`/`sif`
-family an inner skeleton block is opened for you automatically — a `seq` when
-nested in a `seq` (one statement per cycle), a parallel skeleton when nested in
-a `par` — and you can also open an explicit `seq()`/`par()` inside a branch,
+family an inner skeleton block is opened for you automatically (a `seq` when
+nested in a `seq`, one statement per cycle; a parallel skeleton when nested in
+a `par`), and you can also open an explicit `seq()`/`par()` inside a branch,
 as the examples below do. The `z-` conditionals hold their assignments
 directly: they are pure gating with no inner schedule at all.
 
-## `cif` — combinational-condition if
+## `cif`: combinational-condition if
 
 `cif` evaluates its condition with pure logic in the cycle the sequence reaches
 it, then runs the taken branch. Adapted from `tc4_cif`:
@@ -41,10 +41,10 @@ def my_flow(self):
 
 Cycle by cycle (after reset release, `cond_in = 1`):
 
-1. **Edge 1** — the sequence state arms; the `cif` condition is checked
+1. **Edge 1**: the sequence state arms; the `cif` condition is checked
    combinationally in the same cycle, so the taken branch's body is already
    active.
-2. **Edge 2** — `x <= 42` latches.
+2. **Edge 2**: `x <= 42` latches.
 
 If neither condition is high, no branch body runs and `x`/`y` keep their
 values.
@@ -64,7 +64,7 @@ flowchart TB
     B -->|"false"| N["no arm runs; values held"]
 ```
 
-## `sif` — sequential-condition if
+## `sif`: sequential-condition if
 
 `sif` is the same construct, but the condition is **sampled into a register
 first**, costing one extra clock. Adapted from `tc3_sif`:
@@ -81,20 +81,20 @@ with seq():
 
 Cycle by cycle with `cond_in = 1`:
 
-1. **Edge 1** — sequence state arms; the condition starts being sampled.
-2. **Edge 2** — the sampled condition result is captured; the branch body
+1. **Edge 1**: sequence state arms; the condition starts being sampled.
+2. **Edge 2**: the sampled condition result is captured; the branch body
    becomes active.
-3. **Edge 3** — `x <= 42` latches — one cycle later than the `cif` version.
+3. **Edge 3**: `x <= 42` latches, one cycle later than the `cif` version.
 
 :::tip
 Prefer `cif` unless the condition expression is long enough to hurt your clock
 period; `sif` buys timing slack at the price of one cycle of latency.
 :::
 
-## `zif` / `zelif` / `zelse` — zero-cycle if
+## `zif` / `zelif` / `zelse`: zero-cycle if
 
 A `zif` chain consumes **no cycles at all**: it is compiled into gating logic
-around the assignments in its arms. It holds no state — outputs respond the
+around the assignments in its arms. It holds no state. Outputs respond the
 very cycle the conditions change.
 
 ### Driving wires
@@ -148,14 +148,14 @@ end
 
 Resolution rules, verified by the `tc16` testbench:
 
-- Exactly **one arm wins per cycle** — the arms are mutually exclusive by
+- Exactly **one arm wins per cycle**. The arms are mutually exclusive by
   construction.
 - The chain is a **priority** mux: with `c1 = 1` and `c2 = 1` both high, the
   `zif` arm still wins (`x` latches 5, not 10).
-- Once latched, `x` holds its value — nothing else drives it when the
+- Once latched, `x` holds its value. Nothing else drives it when the
   conditions change back.
 
-The chain lowers to a single priority mux — exactly one arm wins per cycle:
+The chain lowers to a single priority mux. Exactly one arm wins per cycle:
 
 ```mermaid
 flowchart TB
@@ -169,8 +169,8 @@ flowchart TB
 
 - Need a decision *inside a timed sequence* → `cif` (or `sif` for timing
   slack), chained with `cselif`/`cselse`.
-- Need pure selection logic — a mux on wires or a guarded register write, with
-  no effect on the schedule → `zif`/`zelif`/`zelse`.
+- Need pure selection logic (a mux on wires or a guarded register write, with
+  no effect on the schedule) → `zif`/`zelif`/`zelse`.
 - Need a multi-way select on an encoded value → see
   [State Machines](/userbook/flow/state-machines/) (`zstate`/`zcase`).
 - Need independent, non-chained gated branches → see

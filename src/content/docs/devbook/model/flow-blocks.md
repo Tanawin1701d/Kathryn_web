@@ -5,7 +5,7 @@ description: Control-flow node types, AssignMeta, join policies, FlowBlockBase, 
 
 Flow blocks are Kathryn2's control-flow layer: they describe *when* assignments
 fire, and their build pass lowers that description into a graph of nodes backed
-by state registers. This page walks the pieces bottom-up — nodes, `AssignMeta`,
+by state registers. This page walks the pieces bottom-up: nodes, `AssignMeta`,
 the block types and join policies, then the build pipeline.
 
 ## Node types
@@ -19,7 +19,7 @@ dispatch):
 |------|------|------|
 | `Start` | `start_node.rs` | Entry point of a module's flow graph; created once by the top-module build and forwarded to all sub-modules. |
 | `State` | `state_node.rs` | One clock-cycle step; owns a `StateReg`. Slaved `AsmNode`s fire while its state is active. |
-| `Asm` | `asm_node.rs` | Leaf node owning one or more `AssignMeta`s — the actual register/wire writes. |
+| `Asm` | `asm_node.rs` | Leaf node owning one or more `AssignMeta`s: the actual register/wire writes. |
 | `Syn` | `syn_node.rs` | Parallel join barrier; waits for all predecessor branches. |
 | `WaitCond` | `wait_node.rs` | Stalls until a condition signal is true (backed by `CondWaitStateReg`). |
 | `WaitCycle` | `wait_node.rs` | Stalls for exactly N cycles (backed by `CycleWaitStateReg`). |
@@ -44,7 +44,7 @@ flowchart TB
 ```
 
 Every node embeds a `NodeTrigger` (`src/model/nodes/node_trigger.rs`): the
-per-node copy of the enclosing block's control context —
+per-node copy of the enclosing block's control context:
 `hold_node_i`, `int_reset_node_i`, `int_start_node_i`, `mrst_node_i`,
 `clk_node_i` (all `Option<NcpIdent>` pointing at `Opr` nodes) plus a list of
 `depend_nodes: Vec<(NcpIdent, Option<HcpIdent>)>` (predecessor, optional guard
@@ -68,7 +68,7 @@ pub struct AssignMeta {
 
 The life of a meta:
 
-1. `HcpAssignable::gen_asm_meta` creates it around a fresh `UeBasic` — note the
+1. `HcpAssignable::gen_asm_meta` creates it around a fresh `UeBasic`. Note that the
    event exists in the arena immediately, but it is **not yet** in the target's
    `UpdatePool`.
 2. Conditions are layered on via `add_specific_pre_condition(cond, arena)`,
@@ -79,14 +79,14 @@ The life of a meta:
 3. `try_set_clk_src(clk_src, arena)` stamps the clock source onto the inner
    `UeBasic` for edge-clocked metas.
 4. `final_update(arena)` pushes `pre_update_event` into the target HCP's
-   `UpdatePool` — the point of no return.
+   `UpdatePool`: the point of no return.
 
 `AsmNode::assign_from_state_node` shows the full gating recipe: the combined
 gate is `condition & ~hold & ~reset & parent_state_op`, each term ANDed in only
 when present, applied as a pre-condition on every meta before `final_update`.
 
 When several metas target the same HCP, `AssignMetaGrpPool`
-(`src/model/hw_component/common/asm_meta_helper/`) merges them —
+(`src/model/hw_component/common/asm_meta_helper/`) merges them.
 `FlowBlockBase::gen_unified_asm_meta_flat` uses it to collapse a block's basic
 nodes and `BasicNodeFlow` children into one meta list in declaration order.
 
@@ -113,12 +113,12 @@ pick blocks), `loops/`, `wait/`, `pipeline/`, and `zync/` under
 
 `FlowBlockJoinPolicy` decides how a block joins its parent:
 
-- **`SubFlow`** — a regular nested child; exposes a full `NodeWrap`
+- **`SubFlow`**: a regular nested child; exposes a full `NodeWrap`
   (entrances + exit) via `summarize_as_block`.
-- **`ConFlow`** — a continuation branch of a conditional chain (elif / else /
+- **`ConFlow`**: a continuation branch of a conditional chain (elif / else /
   zelif / zelse); attached with `add_con_flow_block` instead of
   `add_sub_flow_block`.
-- **`BasicNodeFlow`** — the block is lowered to a *single* `AsmNode`
+- **`BasicNodeFlow`**: the block is lowered to a *single* `AsmNode`
   (`summarize_as_node`), so parents can inline it like a plain assignment while
   it still enters the flow like a `SubFlow` block.
 
@@ -127,7 +127,7 @@ During construction, blocks sit on `ModelArena.flow_block_init_stack` with a
 `initialize_flow_block` pushes; `finalize_flow_block` pops, asserts identity,
 and attaches to the new stack top (or to the module if the stack empties). A
 *chain master* (the `if` heading an elif/else chain) is not finalized
-immediately — it lingers as `LazyClosed` so a following continuation branch can
+immediately. It lingers as `LazyClosed` so a following continuation branch can
 still attach; `try_clean_lazy_closed_in_flow_block_stack` retires it once a
 non-continuation sibling arrives. All of this lives in
 `src/model/arena_impl.rs`.
@@ -160,7 +160,7 @@ The `*_orders` vectors share one counter so the original interleaving of nodes
 and sub-blocks can be reconstructed (used by seq wiring and by
 `gen_unified_asm_meta_flat`). `ext_signals` collects raw control signals per
 `ExtSigType`; `gen_trigger_node` later OR-reduces each list into a single `Opr`
-node in `ext_trigger_node` (Clk excepted — exactly one source, asserted by
+node in `ext_trigger_node` (Clk excepted: exactly one source, asserted by
 `gen_clk_node`).
 
 The `FlowBlock` trait ties it together; the standard build is the single
@@ -190,43 +190,43 @@ pub trait FlowBlock: Identifiable {
 `arena.build_flow_block(block_i)` (called per top block by the module build,
 and recursively for children) runs `build_hw_master`, which is two phases:
 
-**Phase A — `FlowBlockBase::build_common_hw`** (shared by every block type):
+**Phase A: `FlowBlockBase::build_common_hw`** (shared by every block type):
 
-1. `fill_ext_signal_to_child` — forward Reset / Hold / MReset / Clk signals to
+1. `fill_ext_signal_to_child`: forward Reset / Hold / MReset / Clk signals to
    every sub- and con-block (so nested blocks inherit the module clock and
    resets).
-2. `build_sub_hw_component` — recursively `build_flow_block` every child.
-3. `gen_trigger_node` — OR-reduce each `ext_signals` slot into the block's
+2. `build_sub_hw_component`: recursively `build_flow_block` every child.
+3. `gen_trigger_node`: OR-reduce each `ext_signals` slot into the block's
    `ext_trigger_node` (`flow_hold_*`, `flow_rst_*`, `flow_start_*`,
    `flow_mrst_*`, `flow_clk_*` Opr nodes).
 4. `init_node_trigger_for_basic_node` → `set_clk_src_for_basic_node` →
-   `apply_pending_pre_cond_for_basic_node` — push the trigger context onto
+   `apply_pending_pre_cond_for_basic_node`: push the trigger context onto
    every basic `AsmNode`, wire clock sources into their metas, then fold in any
    deferred write-enables (ordering matters: the clk-consistency assert in
    `add_specific_pre_condition` requires the clock first).
 
-**Phase B — `build_hw_component`** (block-specific): each block delegates to
+**Phase B: `build_hw_component`** (block-specific): each block delegates to
 its **schematic** and stores the returned `NodeWrap`.
 
 Schematics (`src/model/flow_block/common/`) are reusable node-wiring helpers.
-They are *not* arena-stored — they live by value inside the block struct — and
+They are *not* arena-stored (they live by value inside the block struct), and
 each exposes `build(&mut base, arena) -> NodeWrap`:
 
 | Schematic | Mode enum | Drives |
 |-----------|-----------|--------|
-| `SeqSchematic` | — | linear chain of `SequenceEle` (Basic asm node or SubBlock) |
+| `SeqSchematic` | - | linear chain of `SequenceEle` (Basic asm node or SubBlock) |
 | `ParSchematic` | `ParSyncMode` (`AutoSync`/`NoSync`) | parallel fan-out / fan-in via `SynNode` |
 | `CondSchematic` + `CondChain` | `CondMode` | conditional / switch branch wiring, elif-chain bookkeeping |
-| `PickSchematic` | — | pick / pick-if selection |
+| `PickSchematic` | - | pick / pick-if selection |
 | `WhileSchematic`, `DoWhileSchematic` | `LoopMode` | loop topologies (do-while runs the body at least once) |
-| `CounterLoopSchematic` | — | fixed-count loop around a `CounterNode` |
+| `CounterLoopSchematic` | - | fixed-count loop around a `CounterNode` |
 | `WaitSchematic` | `WaitMode` | cond-wait (`scwait`) vs cycle-wait (`sywait`) |
-| `PipSchematic` | — | arbiter-gated pipeline stage |
+| `PipSchematic` | - | arbiter-gated pipeline stage |
 | `ZyncSchematic` | `ZyncSyncMode` | arbiter-channel synchronised firing |
 
 The `SeqSchematic` shows the canonical lowering: for each `Basic` element it
 creates a fresh `StateNode` (`seq_state_<blockid>_<idx>`), copies the block's
-`ext_trigger_node` onto it, and makes the `AsmNode` depend on that state node —
+`ext_trigger_node` onto it, and makes the `AsmNode` depend on that state node,
 which is exactly the `SR_ST_seq_state_*` registers and
 `if (state) reg <= src;` blocks you see in emitted Verilog. Sub-block elements
 are summarized to `NodeWrap`s and chained exit → entrance.
@@ -247,31 +247,31 @@ flowchart TB
 **`NodeWrap`** (`src/model/flow_block/node_wrap.rs`) is the by-value summary a
 built block hands to its parent: `entrance_nodes_i`, one `exit_node`, and a
 `cycle_used` count (`IN_CONSIST_CYCLE_USED` when unpredictable, e.g. waits).
-Entrance nodes must **not** be assigned by the schematic that builds them — the
+Entrance nodes must **not** be assigned by the schematic that builds them. The
 parent wires dependencies into them (`add_dep_to_entrances`) and assigns them
 (`assign_entrance_nodes`). `NodeWrapCycleDet` combines child cycle counts
 vertically (sum) or horizontally (max / must-be-equal) for latency tracking.
 
 ## How structures map to hardware
 
-- **seq** — one `StateNode`/`StateReg` per step; each step's asm node fires
+- **seq**: one `StateNode`/`StateReg` per step; each step's asm node fires
   under its state.
-- **par** — all children start together; `AutoSync` inserts a `SynNode` backed
+- **par**: all children start together; `AutoSync` inserts a `SynNode` backed
   by `SyncReg`s to join.
-- **cond / zero-cond / zero-switch** — `CondSchematic` wires branch guards;
+- **cond / zero-cond / zero-switch**: `CondSchematic` wires branch guards;
   the `Zero*` variants are combinational (no cycle consumed, lowered toward
   `UeCond` / `UeSwitch` events instead of extra states). Conditional bodies
   must contain sub-blocks, not bare nodes (a model constraint).
-- **while / do-while / counter loop** — loop back-edges through wait or
+- **while / do-while / counter loop**: loop back-edges through wait or
   counter nodes; `CounterLoop` pairs a `CounterNode` with a `CntReg`.
-- **pipeline (`FlowBlockPip`)** — one body sub-block gated by an `Arb` CCP:
+- **pipeline (`FlowBlockPip`)**: one body sub-block gated by an `Arb` CCP:
   the body runs while the arbiter grants and stalls (wait4syn) otherwise; the
   arb's user hold/reset feed the block's `ext_signals`, and `auto_restart`
   additionally routes the arb reset into `Start`.
-- **zync (`FlowBlockZync`)** — contends on one or more arbiter channels
+- **zync (`FlowBlockZync`)**: contends on one or more arbiter channels
   (`ZyncArbBind`); all of its work nodes fire together on the cycle the grant
   arrives. It accepts only direct asm nodes or `BasicNodeFlow` sub-blocks.
-- **wait (`FlowBlockWait`)** — a leaf block; the cond/cycle choice lives only
+- **wait (`FlowBlockWait`)**: a leaf block; the cond/cycle choice lives only
   in `WaitSchematic`, mirroring how `FlowBlockPar` unifies its sync modes in
   one struct.
 

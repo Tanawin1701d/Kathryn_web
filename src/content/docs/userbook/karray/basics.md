@@ -11,11 +11,11 @@ scoreboards, and any other "table of structs" you would otherwise wire by hand.
 
 The defining property of a Karray is that **each field of each element is its own
 hardware component**. A 4-entry array whose element is `{valid: 1, data: 7}`
-materializes eight independent registers — not four packed 8-bit vectors that get
+materializes eight independent registers, not four packed 8-bit vectors that get
 bit-sliced. A field reference drives (or reads) exactly that field's hardware,
 full-width, with no bit-level splitting.
 
-This is the **Hardware Aggregator** — a Table of Slots, where every slot (an
+This is the **Hardware Aggregator**: a Table of Slots, where every slot (an
 element's field) is its own independent component:
 
 ```mermaid
@@ -61,15 +61,15 @@ class my_module(Module):
 The constructor signature is
 `Karray(backing, shape=(1,), name=None, **fields)`:
 
-- **`backing`** — a `HwComponentType` member: `REG` (clocked, assign with `|=`)
+- **`backing`**: a `HwComponentType` member: `REG` (clocked, assign with `|=`)
   or `WIRE` (combinational, assign with `*=`). See
   [Backings](/userbook/karray/backings/).
-- **`shape`** — an iterable of dimension extents. `(4,)` is a 1-D array of 4
+- **`shape`**: an iterable of dimension extents. `(4,)` is a 1-D array of 4
   elements; `(5, 3)` is a 5×3 grid. Every dimension must be positive, and the
   shape must have at least one dimension.
-- **`name`** — optional; auto-generated if omitted. The name shows up in the
+- **`name`**: optional; auto-generated if omitted. The name shows up in the
   emitted Verilog as a prefix (e.g. `REG_rf_E0_valid_6184`).
-- **`**fields`** — per-instantiation field widths and extra fields. Covered in
+- **`**fields`**: per-instantiation field widths and extra fields. Covered in
   [Element Records](/userbook/karray/records/); you can ignore it until you
   need one record class at more than one width.
 
@@ -97,7 +97,7 @@ selects a field of that element:
 self.rob = RobEntry(HwComponentType.REG, (5, 3), "rob")
 
 self.rob[2][1].valid        # the valid field of element (2, 1)
-self.rob[2][1].reg_idx      # the reg_idx field — a DIFFERENT hardware component
+self.rob[2][1].reg_idx      # the reg_idx field, a DIFFERENT hardware component
 ```
 
 Each hop of `[]` indexes one more dimension; the `.field` suffix narrows the
@@ -105,7 +105,7 @@ reference to a single field. A field reference behaves like a signal: use it as
 an assignment source or destination.
 
 Because every field is its own component, `rob[2][1].valid` resolves to a 1-bit
-register and `rob[2][1].reg_idx` to a 5-bit register — two distinct pieces of
+register and `rob[2][1].reg_idx` to a 5-bit register: two distinct pieces of
 hardware, not two slices of one packed word. Referencing a field name that was
 never declared raises a `ValueError` when the reference is resolved.
 
@@ -133,7 +133,7 @@ with seq():
     self.rf[1] |= {"valid": self.c_pvalid, "data": self.c_pdata}
 ```
 
-A whole-element assignment takes a **dict keyed by field name** — never a packed
+A whole-element assignment takes a **dict keyed by field name**, never a packed
 bit-vector. Sources may be signals or plain ints (an int is wrapped into a
 field-width `val`, as everywhere else). Reading, on the other hand, always goes
 through a specific field (`rf[0].data`); you cannot read a whole element as one
@@ -153,7 +153,7 @@ with seq():
     self.cells[1] |= 5           # bare int    -> the sole field, width-matched
 ```
 
-On a multi-field Karray the same statement is a `TypeError` — name the fields.
+On a multi-field Karray the same statement is a `TypeError`. Name the fields.
 
 :::caution
 A bare `=` is rejected on every Karray form (`rf[0] = {...}` and
@@ -173,7 +173,7 @@ self.rat.reset(renamed=0, prf_idx=0)
 
 It records the value on each element's own backing register and calls
 `reg.reset`, so the reset event, its priority (`DEFAULT_UE_PRI_RST`) and its
-clock are the register's own — a Karray adds no reset mechanism of its own. A
+clock are the register's own. A Karray adds no reset mechanism of its own. A
 field left out of the call keeps no reset value and powers up undefined, the
 same as a bare `reg`. It is whole-array only: one value per field, shared by
 every element. Calling it on a wire-backed Karray raises a `TypeError`.
@@ -197,12 +197,12 @@ and each write becomes an ordinary clocked assignment on that field's register.
 
 ## Where to next
 
-- [Element Records](/userbook/karray/records/) — `kaf()` defaults, widths
+- [Element Records](/userbook/karray/records/): `kaf()` defaults, widths
   chosen at instantiation, added fields, and nested `KBundle` records.
-- [Backings](/userbook/karray/backings/) — reg vs wire, and which assignment
+- [Backings](/userbook/karray/backings/): reg vs wire, and which assignment
   operator each allows.
-- [Indexing](/userbook/karray/indexing/) — the three index kinds: static,
+- [Indexing](/userbook/karray/indexing/): the three index kinds: static,
   runtime binary address, and custom function.
-- [Dynamic Writes](/userbook/karray/dynamic-writes/) — runtime-selected writes
+- [Dynamic Writes](/userbook/karray/dynamic-writes/): runtime-selected writes
   and custom write-enable logic.
-- [Reduce](/userbook/karray/reduce/) — fold a dimension down to a single winner.
+- [Reduce](/userbook/karray/reduce/): fold a dimension down to a single winner.

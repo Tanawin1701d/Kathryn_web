@@ -42,7 +42,7 @@ cwhile(cond){
 
 ## ztate / zcase / zcasedef
 
-`ztate(sel)` is the structural selector — a Verilog `case` — with `zcase(v)`
+`ztate(sel)` is the structural selector (a Verilog `case`) with `zcase(v)`
 branches and a `zcasedef` default (from `state/ztate.h` and `state/zcase.h`):
 
 ```cpp
@@ -96,8 +96,8 @@ favor modeling simplicity and simulation performance:
 1. A resource is sensitive to a **single clock edge** (registers, memory) or to
    all dependent sources (wires).
 2. Clock-edge-sensitive elements use **non-blocking** semantics.
-3. Advanced constructs — **multiple clock domains, latches, and tri-state
-   ports** — are unsupported.
+3. Advanced constructs (**multiple clock domains, latches, and tri-state
+   ports**) are unsupported.
 
 :::note[Why these limits]
 These are design decisions, not accidental gaps: constraining structural RTL to
@@ -108,7 +108,7 @@ defaults to a positive-edge clock; negative-edge behavior is set explicitly.
 
 :::caution[zsync is not a z-block in this sense]
 The structural-RTL fallback comprises `zif`, `zelif`, `zelse`,
-`ztate`, `zcase` — explicitly **excluding** `zync`. `zync` is a pipeline
+`ztate`, `zcase`, explicitly **excluding** `zync`. `zync` is a pipeline
 construct, not a combinational block; see
 [Pipelines](/cppbook/pipelines/pip-and-zync/).
 :::

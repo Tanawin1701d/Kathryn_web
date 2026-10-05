@@ -12,7 +12,7 @@ blocks that hold the enclosing flow in place until their wait is satisfied.
 #define syWait(cycle) for(auto kathrynBlock = new FlowBlockCycleWait(cycle); kathrynBlock->doPrePostFunction(); kathrynBlock->step()){};
 ```
 
-## `scWait(cond)` — wait for a condition
+## `scWait(cond)`: wait for a condition
 
 `scWait(cond)` elaborates to a [Wait-Condition Node](/cppbook/reference/nodes/),
 which stalls execution until `cond` is satisfied. `cond` is any readable Kathryn
@@ -35,11 +35,11 @@ seq {
 
 The `scWait(a == 48)` holds its branch until the parallel loop has counted `a`
 up to 48; `result = 1` then runs on the **next cycle** after the condition is
-met (the wait node is clocked — it releases the flow on the following clock
+met (the wait node is clocked: it releases the flow on the following clock
 edge, not in the same cycle the condition becomes true). This is the natural
 way to synchronize one flow against another's progress.
 
-## `syWait(N)` — wait for a fixed cycle count
+## `syWait(N)`: wait for a fixed cycle count
 
 `syWait(N)` elaborates to a [Wait-Cycle Node](/cppbook/reference/nodes/), which
 uses a counter and control logic to stall for a fixed number of cycles. The
@@ -72,7 +72,7 @@ flowchart TD
 
 ## Choosing a wait
 
-- Use **`scWait`** to synchronize against a data condition — another flow's
+- Use **`scWait`** to synchronize against a data condition: another flow's
   progress, an external ready signal, or any computed predicate.
 - Use **`syWait`** for a deterministic delay of a known (or signal-driven)
   number of cycles, such as a bit period in a serial protocol.

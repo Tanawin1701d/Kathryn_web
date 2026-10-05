@@ -1,6 +1,6 @@
 ---
 title: "Decentralized update and priority"
-description: Any block may write a resource; competing writes resolve by priority — rank one write above another with SET_ASM_PRI_TO_MANUAL / SET_ASM_PRI_TO_AUTO.
+description: Any block may write a resource; competing writes resolve by priority. Rank one write above another with SET_ASM_PRI_TO_MANUAL / SET_ASM_PRI_TO_AUTO.
 ---
 
 **Decentralized Update** is the second of Kathryn's three abstractions. Its
@@ -18,7 +18,7 @@ framework resolves competing writes by priority.
   (`DEFAULT_UE_PRI_USER`).
 - When several writes hit the same resource in the same cycle, the **highest
   priority wins**.
-- A **reset** event outranks every user write — a held reset pins the
+- A **reset** event outranks every user write. A held reset pins the
   register to its reset value no matter who else is writing.
 
 ## Minimal example
@@ -37,7 +37,7 @@ b <<= 24;
 Both writes target `b` in the same cycle; the bracketed one has the higher
 priority, so `b` becomes 48.
 
-The two writers do **not** have to sit next to each other — that is the point
+The two writers do **not** have to sit next to each other. That is the point
 of the abstraction. Any two blocks can write the same resource from wherever
 they are, each with its own priority, and no central FSM ever owns the
 resource's writes.

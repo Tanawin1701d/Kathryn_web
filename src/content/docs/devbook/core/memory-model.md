@@ -5,7 +5,7 @@ description: Ownership rules, the take/replace-back pattern, generation safety, 
 
 Kathryn2's memory model can be stated in one sentence: **the arena owns
 everything, everyone else holds `Copy` handles**. This page spells out the
-rules that follow from it, and the one idiom — take/replace-back — that makes
+rules that follow from it, and the one idiom (take/replace-back) that makes
 the borrow checker happy without `Rc`, `RefCell`, or `unsafe`.
 
 ## Ownership rules
@@ -43,7 +43,7 @@ reg.build_update_event(arena);          // arena is freely usable here
 arena.replace_back_reg(reg);
 ```
 
-A slot moves through these states — a take reserves it (not a free), while
+A slot moves through these states. A take reserves it (not a free), while
 free/reuse bumps the generation:
 
 ```mermaid
@@ -65,7 +65,7 @@ call. `replace_back_reg` moves it back. This replaces both the C++
 raw-pointer anti-pattern and the `Rc<RefCell<T>>` workaround while keeping
 the single-owner invariant and full borrow-checker visibility.
 
-A production example — `gen_asm_node` in
+A production example is `gen_asm_node` in
 `src/model/hw_component/arena_impl_hwc.rs`, which lets a destination HCP
 build its own assignment node while the arena stays usable:
 
@@ -101,7 +101,7 @@ pub fn temp_replace_back(&mut self, value: T) {
 
 Consequences you must respect:
 
-- **Every arena-stored type needs `Default`** — the slot holds `T::default()`
+- **Every arena-stored type needs `Default`**: the slot holds `T::default()`
   while the value is out.
 - **The slot stays reserved.** A take is not a free; the handle remains
   valid, and `replace_back` restores the original value at the same index and
@@ -122,7 +122,7 @@ Consequences you must respect:
 
 1. a typed `get_mut` pins `&mut ModelArena` for as long as the reference
    lives, so the very common "mutate X using the arena" shape cannot be
-   written — take/replace-back can express everything `get_mut` can, but not
+   written. Take/replace-back can express everything `get_mut` can, but not
    vice versa;
 2. one uniform access pattern across all object types keeps call sites
    predictable and greppable.
@@ -141,17 +141,17 @@ assert_eq!(node.generation(), handle.generation, "ArenaHandle generation mismatc
 ```
 
 Slot reuse via `free_slots` is automatic, and the recycling insert bumps the
-generation again — a stale handle can never alias a slot's new occupant. The
+generation again, so a stale handle can never alias a slot's new occupant. The
 default handle (`generation = u32::MAX`) never matches anything, so
 uninitialised idents fail fast too. Details in
 [The Model Arena](/devbook/core/model-arena/).
 
-## Reset — reusing the process for a new design
+## Reset: reusing the process for a new design
 
 `ModelArena::reset` (`src/model/arena_impl.rs`) re-initialises **every**
 `ArenaGroup` and clears all build state (`top_module`, `module_trace_stack`,
 `hcp_pending_buffer`, `flow_block_init_stack`). After a reset, every
-previously issued ident is dead — its handle points into a rebuilt group and
+previously issued ident is dead. Its handle points into a rebuilt group and
 will panic on use.
 
 :::note
@@ -184,7 +184,7 @@ static GLOBAL_MODEL_ID: AtomicU64 = AtomicU64::new(0);
 global_id: GLOBAL_MODEL_ID.fetch_add(1, Ordering::Relaxed),
 ```
 
-It increments forever and **never resets across `reset()`** — so objects from
+It increments forever and **never resets across `reset()`**, so objects from
 different designs in one process can never collide in name or identity
 (unique names embed the ID, e.g. `REG_counter_42`). Treat the value as
 opaque: it is fine for equality, hashing, and debugging, but nothing may
@@ -194,16 +194,16 @@ depend on its absolute value or density.
 
 The same single-owner discipline extends past the core:
 
-- **Python bindings** — `PyModelArena` is `#[pyclass(unsendable)]`:
+- **Python bindings**: `PyModelArena` is `#[pyclass(unsendable)]`:
   single-threaded by design, mirroring the arena being the sole owner. Python
   wrappers hold only idents; the arena never crosses into Python object
   graphs. See [Python Layer](/devbook/bindings/python-layer/).
-- **Verilog backend** — `BackendVerilog` takes the whole arena by value; the
+- **Verilog backend**: `BackendVerilog` takes the whole arena by value; the
   Python wrapper moves it out with
   `std::mem::replace(&mut arena.arena, ModelArena::new())`, leaving the
   session arena empty. The backend is the model's final consumer, so
   transferring ownership (rather than borrowing) makes that explicit.
 - **Backend `impl ModelArena` extensions** (e.g.
   `src/backends/verilog/arena_ext_vb.rs`) must compose the public `take_*` /
-  `replace_back_*` methods — the `pub(super)` groups are out of reach outside
+  `replace_back_*` methods. The `pub(super)` groups are out of reach outside
   `src/model/`, by design.

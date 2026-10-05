@@ -17,9 +17,9 @@ Both sides derive from one base class, `O3SimCtrlBase`
 instruction/data memories, and the per-cycle driver interface
 (`doWorkloadInit`, `doWorkloadCycle`, `isExecFin`, `incCycleCnt`):
 
-- **Kathryn side** — `SimCtrlKride` (`simCompare/ctrl/simCtrlKride.h`) drives a
+- **Kathryn side**: `SimCtrlKride` (`simCompare/ctrl/simCtrlKride.h`) drives a
   `TopSim` and its `Core`, i.e. the Kathryn-simulated Kride.
-- **RIDECORE side** — `SimCtrlRide`
+- **RIDECORE side**: `SimCtrlRide`
   (`extSim/ridecore/src/test/ridecoreVer/simCtrlRide.h`) drives a Verilated
   `Vpipeline& _core` (with `Vpipeline_arf`, `Vpipeline_pipeline`, and the
   Verilated 4r2w RAM), i.e. the reference RIDECORE compiled by Verilator.
@@ -58,12 +58,12 @@ bool CombCtrl::doCompare(){
 
 Two things are checked every cycle:
 
-1. **Architectural state** — `SimState::compare` (`simCompare/simStateCmp.cpp`)
+1. **Architectural state**: `SimState::compare` (`simCompare/simStateCmp.cpp`)
    walks the pipeline state stage by stage (`Fetch`, `Decode`, `DispInstr`, and
    so on), comparing field by field via `checkAndPrintSimValueUll`. Each side
    populates its own `SimState` from its model; a mismatch prints the offending
    stage, field, and both values to the slot writer.
-2. **Memory operations** — `compareMemOp` (declared in `simCtrlBase.h`) checks
+2. **Memory operations**: `compareMemOp` (declared in `simCtrlBase.h`) checks
    every data-memory operation between the two cores.
 
 When both cores report `isExecFin()`, the workload passed; the loop applies an
@@ -79,7 +79,7 @@ are otherwise bit-exactly identical.
 
 ## Building the harness
 
-The RIDECORE side is behind a CMake option — it is off by default:
+The RIDECORE side is behind a CMake option. It is off by default:
 
 ```text
 option(BUILD_RIDECORE "Enable RideCore integration" OFF)
@@ -93,8 +93,8 @@ the populated RIDECORE submodule under `extSim/ridecore/`. See
 
 ## The workloads
 
-Both cores are evaluated on **ten workloads** — Fibo, Tarai, Cprime,
-Acker, Hanoi, Matmul, Sort3, Stencil, Stirling, and Komachi — compiled with the
+Both cores are evaluated on **ten workloads** (Fibo, Tarai, Cprime,
+Acker, Hanoi, Matmul, Sort3, Stencil, Stirling, and Komachi), compiled with the
 standard RISC-V GCC toolchain using a custom linker script. Across all ten, the
 two cores are **bit-exactly identical** in simulation, and the same workloads
 run on a Kria KV260 + Pynq FPGA deployment produce identical results including
@@ -103,7 +103,7 @@ identical cycle counts. The per-workload cycle usage appears on the
 
 ## See also
 
-- [Results and methodology](/cppbook/kride/results/) — the numbers this harness
+- [Results and methodology](/cppbook/kride/results/): the numbers this harness
   produces.
 - [Kride overview](/cppbook/kride/overview/) and
   [Microarchitecture](/cppbook/kride/microarchitecture/).

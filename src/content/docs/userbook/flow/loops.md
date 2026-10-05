@@ -16,10 +16,10 @@ the loop hardware re-launches that body until the exit condition is met.
 
 These loops are real hardware: the "loop variable" is a register or counter in
 your design, and each iteration takes clock cycles. (A Python `for` loop in
-your `@flow` method is different — it runs at *build* time and simply stamps
+your `@flow` method is different. It runs at *build* time and simply stamps
 out more hardware.)
 
-## `cloop` — fixed-count loop
+## `cloop`: fixed-count loop
 
 `cloop(n)` runs its body exactly `n` times, using a generated hardware counter
 that increments each time the body's exit fires; when the counter reaches `n`
@@ -39,7 +39,7 @@ def my_flow(self):
 
 The two explicit `x <= 0` steps each take one cycle, then the loop body runs
 three back-to-back iterations, leaving `x == 3`. Total loop time is
-`n × body cycles` — the counter and loop-back are combinational, so a
+`n × body cycles`. The counter and loop-back are combinational, so a
 one-statement body costs one cycle per iteration in steady state.
 
 The counter re-launches the body until it reaches `n`:
@@ -52,10 +52,10 @@ stateDiagram-v2
     counter --> [*]: counter reaches n
 ```
 
-## `cwhile` — combinational while
+## `cwhile`: combinational while
 
-`cwhile(cond)` checks its condition with pure logic before each iteration —
-the check itself costs no cycles, so a one-statement body iterates once per
+`cwhile(cond)` checks its condition with pure logic before each iteration.
+The check itself costs no cycles, so a one-statement body iterates once per
 clock. Adapted from `tc7_cwhile`:
 
 ```python
@@ -68,11 +68,11 @@ with seq():
 
 Cycle by cycle once the loop is reached (`x = 0`):
 
-1. **Edge 1** — condition sees `x = 0` (< 3): body latches `x <= 1`.
-2. **Edge 2** — sees `x = 1`: latches `x <= 2`.
-3. **Edge 3** — sees `x = 2`: latches `x <= 3`.
-4. **Edge 4** — sees `x = 3` (the write from edge 3 is now visible), but the
-   loop-back decision *at edge 3* was made while `x` still read 2 — so one
+1. **Edge 1**: condition sees `x = 0` (< 3): body latches `x <= 1`.
+2. **Edge 2**: sees `x = 1`: latches `x <= 2`.
+3. **Edge 3**: sees `x = 2`: latches `x <= 3`.
+4. **Edge 4**: sees `x = 3` (the write from edge 3 is now visible), but the
+   loop-back decision *at edge 3* was made while `x` still read 2, so one
    more iteration is already in flight: latches `x <= 4`, then the loop exits.
 
 So per the `tc7` testbench, `x` settles at **4**, not 3.
@@ -97,7 +97,7 @@ stateDiagram-v2
     check --> [*]: cond false
 ```
 
-## `swhile` — sequential while
+## `swhile`: sequential while
 
 `swhile(cond)` samples the condition into a register first, spending one extra
 clock per iteration: a one-statement body costs two cycles per iteration.
@@ -112,8 +112,8 @@ with seq():
 ```
 
 Each iteration is now *check cycle* then *body cycle*. Because the check
-happens a full cycle after the previous body write, it sees the settled value
-— per the `tc8` testbench, `x` increments once every two clocks and the loop
+happens a full cycle after the previous body write, it sees the settled value.
+Per the `tc8` testbench, `x` increments once every two clocks and the loop
 exits with `x == 3`, exactly at the limit.
 
 :::tip
@@ -122,10 +122,10 @@ exits with `x == 3`, exactly at the limit.
 the registered condition keeps long comparison logic off your critical path.
 :::
 
-## `cdowhile` — do-while
+## `cdowhile`: do-while
 
 `cdowhile(cond)` runs the body first and checks the (combinational) condition
-after each iteration — so the body always runs **at least once**, even when
+after each iteration, so the body always runs **at least once**, even when
 the condition is false on entry. Adapted from `tc9_cdowhile`:
 
 ```python
@@ -136,7 +136,7 @@ with seq():
 ```
 
 Like `cwhile`, the post-iteration check reads the pre-update register value,
-so per the `tc9` testbench `x` advances once per cycle — 1, 2, 3, 4 — and the
+so per the `tc9` testbench `x` advances once per cycle (1, 2, 3, 4), and the
 loop exits with `x == 4`.
 
 ## Choosing a loop
@@ -150,6 +150,6 @@ loop exits with `x == 4`.
 - Body must run at least once → `cdowhile`.
 
 Loop bodies follow the usual nesting rules: they may contain `par` blocks,
-conditionals, waits, or further loops — see
+conditionals, waits, or further loops. See
 [Sequential & Parallel](/userbook/flow/seq-and-par/) and
 [Waits](/userbook/flow/waits/).

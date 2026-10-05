@@ -1,7 +1,7 @@
 # Build the site with base /Kathryn_web and deploy it to GitHub Pages at
 # https://tanawin1701d.github.io/Kathryn_web/ on every push to master.
 #
-# This is a MIRROR of the primary Cloudflare Pages deploy (deploy.yml) —
+# This is a MIRROR of the primary Cloudflare Pages deploy (deploy.yml).
 # kathryn-tools.org stays the canonical URL; the mirror exists so the site is
 # reachable from networks whose URL filters block the young custom domain.
 # No secrets needed: it uses the repo's own GitHub Pages (source must be set

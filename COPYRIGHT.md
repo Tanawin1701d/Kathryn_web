@@ -3,7 +3,7 @@
 © Tanawin Devaveja. All rights reserved.
 
 This repository contains the source of the Kathryn documentation website,
-published at **https://kathryn-tools.org** — the canonical location for this
+published at **https://kathryn-tools.org**, the canonical location for this
 material.
 
 ## No license is granted
@@ -29,9 +29,9 @@ review; copyright in the final published article may transfer to its publisher.
 
 ## What requires permission
 
-Republishing this documentation elsewhere — including verbatim mirrors,
+Republishing this documentation elsewhere (including verbatim mirrors,
 translated versions, and reposts on other documentation hosts or content
-aggregators — requires written permission.
+aggregators) requires written permission.
 
 If you have found a copy of this documentation somewhere other than
 https://kathryn-tools.org (or its mirrors at https://kathryn-web.pages.dev and

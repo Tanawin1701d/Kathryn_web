@@ -1,12 +1,12 @@
 ---
 title: Verilog Emission
-description: The Verilog backend — HcpBaseVb, util_vb helpers, scalable UE dispatch in arena_ext_vb.rs, and the five-phase emitted module layout.
+description: The Verilog backend, covering HcpBaseVb, util_vb helpers, scalable UE dispatch in arena_ext_vb.rs, and the five-phase emitted module layout.
 ---
 
 The Verilog backend (`src/backends/verilog/`) consumes a fully built
 `ModelArena` and writes one `.v` file per module. It follows the same
-architectural rules as the core model — arena ownership, take/replace_back,
-and single-match dispatch — so adding a component or event type never touches
+architectural rules as the core model (arena ownership, take/replace_back,
+and single-match dispatch), so adding a component or event type never touches
 the emitter's control flow.
 
 ## Backend entry point and phases
@@ -17,7 +17,7 @@ the emitter's control flow.
 pub struct BackendVerilog { model_arena: ModelArena }
 
 impl BackendVerilog {
-    // Takes ownership of the arena — the backend is the final consumer.
+    // Takes ownership of the arena: the backend is the final consumer.
     pub fn new(model_arena: ModelArena) -> Self { ... }
     pub fn emit(&mut self, output_dir: &str, top_file_name: &str) {
         self.phase_route();                       // IO routing passes
@@ -27,13 +27,13 @@ impl BackendVerilog {
 }
 ```
 
-- **Phase 1 — route**: `route_and_remap_io_model` (LCA-based cross-module
-  routing) then `route_glob_io_model` (IO-marked signals to the top) — see
+- **Phase 1 (route)**: `route_and_remap_io_model` (LCA-based cross-module
+  routing) then `route_glob_io_model` (IO-marked signals to the top). See
   [I/O Routing](/devbook/backend/io-routing/).
-- **Phase 2 — init**: `Module::init_module_vb`
+- **Phase 2 (init)**: `Module::init_module_vb`
   (`src/backends/verilog/module/module_vb.rs`) sorts every HCP's `UpdatePool`
   by `(priority, sub_priority)` and recurses into sub-modules.
-- **Phase 3 — emit**: a `DfsModuleIter` walk over the module tree; each module
+- **Phase 3 (emit)**: a `DfsModuleIter` walk over the module tree; each module
   is taken from the arena and `gen_module_blk_vb` writes it through a
   `FileWriter` (`src/util/file/file_writer.rs`). The top module's file is
   named by the caller; every other module uses its global module name.
@@ -52,7 +52,7 @@ The ownership move is real and one-way: the Python wrapper
 with `std::mem::replace(&mut arena.arena, ModelArena::new())`, leaving the
 `PyModelArena` **empty**. Combined with routing mutating the model and
 `build_flow` not being re-runnable, emission is effectively a destructive,
-single-shot operation — build a fresh model if you need to emit again.
+single-shot operation. Build a fresh model if you need to emit again.
 
 ## The module tree mirror
 
@@ -61,7 +61,7 @@ type, `common/` for the traits, `module/` for the module-level emitter, and
 `arena_ext_vb.rs` for dispatch. Backend code adds methods to core types via
 extra `impl` blocks (e.g. `impl Module` in `module_vb.rs`,
 `impl ModelArena` in `arena_ext_vb.rs`) but only through the public
-`take_*`/`replace_back_*` surface — never the `pub(super)` arena fields.
+`take_*`/`replace_back_*` surface, never the `pub(super)` arena fields.
 
 ## The HcpBaseVb trait
 
@@ -74,17 +74,17 @@ pub trait HcpBaseVb {
     fn gen_type_vb    (&self) -> String;   // e.g. "reg  [7:0] " or "wire"
     fn gen_var_name_vb(&self) -> String;   // signal name in emitted Verilog
 
-    // ---- count queries — default 0; override only when non-zero ----
+    // ---- count queries: default 0; override only when non-zero ----
     fn amt_io_line_vb      (&self) -> u32 { 0 }   // IO port declaration lines
     fn amt_init_line_vb    (&self) -> u32 { 0 }   // declaration / initial lines
     fn amt_precedure_blk_vb(&self) -> u32 { 0 }   // always-block count
 
-    // ---- write-through generation — default panics; implement when count > 0 ----
+    // ---- write-through generation: default panics; implement when count > 0 ----
     fn gen_io_line_vb      (&self, idx: u32, arena: &mut ModelArena, fw: &mut FileWriter);
     fn gen_init_line_vb    (&self, idx: u32, arena: &mut ModelArena, fw: &mut FileWriter);
     fn gen_procedure_blk_vb(&self, idx: u32, arena: &mut ModelArena, fw: &mut FileWriter);
 
-    // ---- arena round-trip — each type knows its own slot ----
+    // ---- arena round-trip: each type knows its own slot ----
     fn replace_back_into_arena_vb(self: Box<Self>, arena: &mut ModelArena);
 }
 ```
@@ -99,7 +99,7 @@ Representative impls:
 
 - All six register-family types (`Reg`, `StateReg`, `SyncReg`, `CntReg`,
   `CondWaitStateReg`, `CycleWaitStateReg`) share one shape via the
-  `impl_reg_vb!` macro in `reg_vb.rs` — 1 declaration line, 1 clocked always
+  `impl_reg_vb!` macro in `reg_vb.rs`: 1 declaration line, 1 clocked always
   block, and a per-type `replace_back_*` call injected by the macro.
 - `Wire` (`wire_vb.rs`) declares as `reg` and emits one combinational always
   block (its pool is always `ClkFree`).
@@ -120,7 +120,7 @@ Shared string helpers live in
 | `logic_op_to_verilog(op)` | Verilog operator token; panics on `Assign`/`ExtendBit`/`SliceBit`/`Dummy` so unsupported ops fail at the backend boundary |
 | `fmt_init_var(type, name)` | `"reg [7:0] name;"` |
 | `fmt_operand(opr, slice, arena, active_i, active_name)` | `"var_name[slice]"`, with a **self-reference guard** |
-| `sensitivity_list(clk_mode, clk_name)` | `"posedge <clk>"`, `"negedge <clk>"`, or `"*"` — panics on an edge mode with no clock name |
+| `sensitivity_list(clk_mode, clk_name)` | `"posedge <clk>"`, `"negedge <clk>"`, or `"*"`. Panics on an edge mode with no clock name |
 | `gen_procedure_blk(hcp, active_i, arena, fw)` | the whole `always @(…) begin … end` block from the HCP's UpdatePool |
 
 The self-reference guard in `fmt_operand` matters: the HCP being emitted is
@@ -145,7 +145,7 @@ with `{DES_SLICE}` and `{SRC}` placeholders. Only the leaf `UeBasic` performs
 the substitution (via `slice_to_verilog` + `fmt_operand`); container UEs pass
 the templates through unchanged to recursive `transpile_ue` calls.
 
-## Scalable UE dispatch — arena_ext_vb.rs
+## Scalable UE dispatch: arena_ext_vb.rs
 
 `src/backends/verilog/arena_ext_vb.rs` holds the backend's only two `match`
 expressions, one per trait:
@@ -156,7 +156,7 @@ impl ModelArena {
     pub fn take_hcp_vb(&mut self, ident: HcpIdent) -> Box<dyn HcpBaseVb> {
         match ident.get_hw_type() { /* one arm per variant; Nest panics (unported) */ }
     }
-    /// Zero match — each type's replace_back_into_arena_vb knows its own slot.
+    /// Zero match: each type's replace_back_into_arena_vb knows its own slot.
     pub fn replace_back_hcp_vb(&mut self, v: Box<dyn HcpBaseVb>) { v.replace_back_into_arena_vb(self); }
 
     /// ONE match: UeType → Box<dyn VerilogUpdateEvent>.
@@ -206,18 +206,18 @@ arm in `take_ue_vb`, (4) `impl VerilogUpdateEvent`. In both cases
 `Module::gen_module_blk_vb` (`src/backends/verilog/module/module_vb.rs`) glues
 the phases; each is bannered in the output:
 
-1. **Phase 1** — `module name(…);` header; ports from each IoWire's
+1. **Phase 1**: `module name(…);` header; ports from each IoWire's
    `gen_io_line_vb` (comma placement handled by a `need_comma` gate since
    Verilog forbids a trailing comma).
-2. **Phase 2** — signal declarations for every HW type *except* IoWire (those
+2. **Phase 2**: signal declarations for every HW type *except* IoWire (those
    are already ports). **Phase 2.5** declares each sub-module's *output* ports
    as plain wires in the parent scope.
-3. **Phase 3** — always blocks and continuous assigns via
+3. **Phase 3**: always blocks and continuous assigns via
    `gen_procedure_blk_vb`.
-4. **Phase 4** — named-port sub-module instantiations
+4. **Phase 4**: named-port sub-module instantiations
    (`gen_inst_sub_module_declaration_vb`): input ports connect to their agent
    drivers, output ports to the wires declared in Phase 2.5.
-5. **Phase 5** — `endmodule`.
+5. **Phase 5**: `endmodule`.
 
 Real output (`test/.model_output/tc1_seq_simple/top.v`, abridged):
 
@@ -248,5 +248,5 @@ endmodule
 Older docs (tech report §6, parts of CLAUDE.md) show `gen_type`/`gen_io_line`
 returning `String` and a `{SRC_VAL}{SRC_SLICE}` template. The code has since
 moved to `*_vb`-suffixed, write-through methods and a single `{SRC}`
-placeholder — the signatures on this page are the current ones.
+placeholder. The signatures on this page are the current ones.
 :::

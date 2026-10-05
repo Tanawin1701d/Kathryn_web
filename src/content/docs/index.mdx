@@ -6,10 +6,10 @@ hero:
   title: Kathryn
   tagline: >-
     A cycle-accurate control-flow and resource-abstraction HDL framework.
-    Describe control flow and hardware resources at a high level in Python —
+    Describe control flow and hardware resources at a high level in Python,
     keep full cycle-accurate control, and emit clean Verilog from a Rust core.
   image:
-    html: '<div class="kat-hero-carolyne"><span class="kat-hero-carolyne-badge">Work in progress</span><div class="kat-hero-carolyne-head"><svg class="kat-hero-carolyne-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 9 A10 10 0 1 0 23 23" stroke="#C98A3A" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12" y="12" width="8" height="8" rx="1.5" stroke="#185FA5" stroke-width="3" fill="none"/></svg><p class="kat-hero-carolyne-name">Carolyne</p></div><p class="kat-hero-carolyne-desc">A universal microarchitecture generator with a user-defined ISA — built on Kathryn.</p><a class="kat-hero-carolyne-link" href="/carolyne/">Explore Carolyne →</a></div>'
+    html: '<div class="kat-hero-carolyne"><span class="kat-hero-carolyne-badge">Work in progress</span><div class="kat-hero-carolyne-head"><svg class="kat-hero-carolyne-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M23 9 A10 10 0 1 0 23 23" stroke="#C98A3A" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12" y="12" width="8" height="8" rx="1.5" stroke="#185FA5" stroke-width="3" fill="none"/></svg><p class="kat-hero-carolyne-name">Carolyne</p></div><p class="kat-hero-carolyne-desc">A universal microarchitecture generator with a user-defined ISA, built on Kathryn.</p><a class="kat-hero-carolyne-link" href="/carolyne/">Explore Carolyne →</a></div>'
   actions:
     - text: Get started
       link: /userbook/getting-started/quickstart/
@@ -36,14 +36,14 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 Hardware modeling tools trade off two things: how much they abstract **control
 flow** and **resources**, and how much **cycle-accurate control** they leave you.
 Traditional HDLs (Verilog, VHDL) and framework-assisted approaches (Chisel) give
-you cycle accuracy but leave you writing **structural RTL** — every state
+you cycle accuracy but leave you writing **structural RTL**: every state
 machine and wire by hand.
-High-level synthesis abstracts the control away — and takes cycle accuracy with
+High-level synthesis abstracts the control away, and takes cycle accuracy with
 it.
 
 **Kathryn is a Framework-Assisted Approach (FAA) that refuses that trade-off.**
-You construct the register-transfer-level model directly in Python — every
-register, wire, and control step is something you wrote — while three
+You construct the register-transfer-level model directly in Python (every
+register, wire, and control step is something you wrote), while three
 abstractions (below) remove the manual control-flow and routing burden. The
 Rust-powered compiler emits exactly that model as synthesizable Verilog. It is
 **not** high-level synthesis: it never guesses micro-architecture from
@@ -74,13 +74,13 @@ flowchart LR
 
 ## Three abstractions
 
-All three abstractions exist in **both implementations** — the current Python
+All three abstractions exist in **both implementations**: the current Python
 DSL and the legacy C++ core; only the surface syntax differs.
 
 <CardGrid>
   <Card title="Hybrid Design Flow (HDF)" icon="list-format">
     An abstract model for hardware control flow. Sequential, parallel, and
-    conditional blocks — `seq`, `par`, `cif`, `sif`, `zif` — and pipeline halves
+    conditional blocks (`seq`, `par`, `cif`, `sif`, `zif`) and pipeline halves
     `pip` / `zync` are plain Python context managers that compile to explicit,
     cycle-accurate state machines. Comparable control to HDL, without the manual
     FSM bookkeeping. The legacy C++ core provides the same blocks as C++ macros.
@@ -89,18 +89,18 @@ DSL and the legacy C++ core; only the surface syntax differs.
     Relax centralized control logic. Any block may update a hardware resource's
     value; multiple writers to one register are legal and deterministic, because
     every assignment carries a priority and conflicts resolve exactly as
-    declared — no hand-routed valid/select trees.
+    declared, with no hand-routed valid/select trees.
   </Card>
   <Card title="Hardware Aggregator" icon="setting">
     The Table &amp; Slot abstraction bundles many hardware components into one
     entity: multi-dimensional arrays with named fields, static and dynamic
-    indexing (binary or one-hot), spread writes, and hardware reduce trees —
+    indexing (binary or one-hot), spread writes, and hardware reduce trees:
     the machinery behind structures like a reservation station. Exposed as
     `karray` in Python, and as **Table &amp; Slot** in the legacy C++ core.
   </Card>
 </CardGrid>
 
-## Hardware as code — not high-level synthesis
+## Hardware as code, not high-level synthesis
 
 <div class="kat-code-pair">
 <div>
@@ -160,7 +160,7 @@ end
 </div>
 
 The same model is written the same way in the **legacy C++ implementation**,
-where Kathryn began as a C++-embedded HDL — the
+where Kathryn began as a C++-embedded HDL. The
 [Kathryn C++ book](/cppbook/getting-started/introduction/) documents it in
 full:
 
@@ -195,7 +195,7 @@ public:
 ## Install
 
 Kathryn is on PyPI. The wheels carry the Rust core already compiled, so
-Python 3.9+ is the only requirement — no Rust toolchain, no build step:
+Python 3.9+ is the only requirement: no Rust toolchain, no build step:
 
 ```bash
 pip install kathryn
@@ -203,17 +203,17 @@ pip install kathryn
 
 `pip install "kathryn[sim]"` adds the simulation stack (cocotb and Verilator).
 Platforms without a wheel, and work on Kathryn itself, build from source with
-maturin — see [Installation](/userbook/getting-started/installation/).
+maturin. See [Installation](/userbook/getting-started/installation/).
 
 ## The rest of the toolbox
 
 <CardGrid>
   <Card title="Structured pipelines" icon="rocket">
     Build pipelines from `pip` and `zync` halves with stall, bubble, and flush
-    behavior driven by a shared arbiter — no hand-rolled valid/ready wiring.
+    behavior driven by a shared arbiter, with no hand-rolled valid/ready wiring.
   </Card>
   <Card title="Plain-Python modules" icon="seti:python">
-    Hierarchy is ordinary Python classes with `@init` and `@flow` methods —
+    Hierarchy is ordinary Python classes with `@init` and `@flow` methods.
     nest, inherit, and parameterize with the full language.
   </Card>
   <Card title="Rust core" icon="seti:rust">
@@ -222,20 +222,20 @@ maturin — see [Installation](/userbook/getting-started/installation/).
   </Card>
   <Card title="Clean Verilog out" icon="document">
     Deterministic elaboration, cross-module IO routing, and a backend that only
-    reads the model — never redesigns it — so the emitted Verilog mirrors what
+    reads the model (it never redesigns it), so the emitted Verilog mirrors what
     you wrote.
   </Card>
   <Card title="Legacy C++ core" icon="seti:cpp">
     The original C++-embedded implementation ships its own toolbox: a
     cycle-accurate Hybrid Simulator with VCD waveforms and the ZEP cycle
-    profiler, plus a synthesizable-Verilog generator — all documented in the
+    profiler, plus a synthesizable-Verilog generator, all documented in the
     Kathryn C++ book.
   </Card>
   <Card title="Built on Kathryn: Carolyne (work in progress)" icon="puzzle">
     Direction: a universal microarchitecture generator with a user-defined
-    ISA. Today it's one engine — an out-of-order core written against a µop
+    ISA. Today it's one engine: an out-of-order core written against a µop
     contract, adapting itself at elaboration time to whatever ISA description
-    it's handed. Unpublished and actively changing — see
+    it's handed. Unpublished and actively changing. See
     [the Carolyne page](/carolyne/).
   </Card>
 </CardGrid>
@@ -243,7 +243,7 @@ maturin — see [Installation](/userbook/getting-started/installation/).
 ## Three books
 
 :::note[Implementation status]
-The **C++ core is the legacy version** of Kathryn — the implementation
+The **C++ core is the legacy version** of Kathryn: the implementation
 evaluated in the Kathryn paper, verified cycle-accurate against RIDECORE and
 synthesized on a Kria KV260; it is documented in the **Kathryn C++ book**. The
 **Userbook** and **Devbook** cover the current Rust + Python rewrite, which is
@@ -264,7 +264,7 @@ the same standard.
   />
   <LinkCard
     title="Kathryn C++ (Legacy)"
-    description="The legacy C++ implementation — the version evaluated in the Kathryn paper. A User Guide (Hybrid Design Blocks, decentralized update, hardware aggregators, the backends, and the Kride out-of-order CPU case study) plus a Developer Guide on the compiler internals."
+    description="The legacy C++ implementation, the version evaluated in the Kathryn paper. A User Guide (Hybrid Design Blocks, decentralized update, hardware aggregators, the backends, and the Kride out-of-order CPU case study) plus a Developer Guide on the compiler internals."
     href="/cppbook/getting-started/introduction/"
   />
 </CardGrid>
@@ -277,12 +277,12 @@ The Kathryn paper describes the framework and its evaluation:
 > Framework: A Case Study of a RISC-V Out-of-Order Superscalar CPU**
 >
 > Under review at *IEEE Transactions on Computer-Aided Design of Integrated
-> Circuits and Systems* (TCAD) — submitted 6 March 2026; the revised
+> Circuits and Systems* (TCAD), submitted 6 March 2026; the revised
 > manuscript is currently under review.
 
 <LinkCard
   title="Read the paper (PDF)"
-  description="Preprint of the manuscript under review — not the final published version."
+  description="Preprint of the manuscript under review, not the final published version."
   href="/papers/Kathryn.pdf"
 />
 
@@ -300,17 +300,17 @@ original C++ edition.
   />
   <LinkCard
     title="PyPI"
-    description="The released kathryn package — pip install kathryn."
+    description="The released kathryn package: pip install kathryn."
     href="https://pypi.org/project/kathryn/"
   />
   <LinkCard
     title="Kathryn C++ book (Legacy)"
-    description="The legacy C++ implementation — the version evaluated in the Kathryn paper."
+    description="The legacy C++ implementation, the version evaluated in the Kathryn paper."
     href="/cppbook/getting-started/introduction/"
   />
   <LinkCard
     title="Carolyne (work in progress)"
-    description="A universal microarchitecture generator with a user-defined ISA, built on Kathryn — the idea, the ISA/microarchitecture contract, and where the project stands."
+    description="A universal microarchitecture generator with a user-defined ISA, built on Kathryn: the idea, the ISA/microarchitecture contract, and where the project stands."
     href="/carolyne/"
   />
 </CardGrid>

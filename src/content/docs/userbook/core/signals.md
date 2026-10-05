@@ -1,10 +1,10 @@
 ---
 title: Signals
-description: The primitive hardware components — reg, wire, val, mem_blk, and mem_ele — and how each appears in the emitted Verilog.
+description: The primitive hardware components (reg, wire, val, mem_blk, and mem_ele) and how each appears in the emitted Verilog.
 ---
 
-Every value you touch in Kathryn — a register, a wire, a constant, a memory
-port — is a **hardware component**: a real piece of hardware registered in
+Every value you touch in Kathryn (a register, a wire, a constant, a memory
+port) is a **hardware component**: a real piece of hardware registered in
 Kathryn's model, not a software variable that happens to carry a bit width.
 The userbook calls this user-facing surface a *signal*; internally, and in the
 [Devbook](/devbook/model/hw-components/), the same object is an **HCP**
@@ -37,18 +37,18 @@ All factories share two conventions:
   register.
 - **The name is optional and last.** If you omit it, Kathryn auto-generates
   one per kind (`reg0`, `reg1`, `wire0`, …), and the Rust core additionally
-  appends a globally unique id to every emitted name — so name collisions are
+  appends a globally unique id to every emitted name, so name collisions are
   impossible either way. Explicit names exist purely to make the Verilog
   readable.
 
 :::caution
-Hardware must be declared **inside a module scope** — that is, inside a
+Hardware must be declared **inside a module scope**, that is, inside a
 `Module` subclass's `@init` (or `@flow`) method. A bare `reg(8)` at the top
 level of a script has no module to attach to and is an error. See
 [Modules](/userbook/modules/modules/).
 :::
 
-## `reg` — clocked registers
+## `reg`: clocked registers
 
 ```python
 class counter(Module):
@@ -73,10 +73,10 @@ always @(posedge WIRE_clk_12) begin
 end
 ```
 
-Registers can be given a reset value with `.reset(value)` — see
+Registers can be given a reset value with `.reset(value)`. See
 [Reset & Defaults](/userbook/core/reset-and-defaults/).
 
-## `wire` — combinational signals
+## `wire`: combinational signals
 
 ```python
 self.sum = wire(9, "sum")
@@ -98,10 +98,10 @@ end
 Every wire also gets an **implicit zero fallback**, bound at the lowest
 possible priority: a wire that nothing drives in a given cycle reads 0 rather
 than `X`. `.default(value)` replaces that zero with a fallback of your own,
-still below every real assignment — see
+still below every real assignment. See
 [Reset & Defaults](/userbook/core/reset-and-defaults/).
 
-## `val` — constants
+## `val`: constants
 
 ```python
 self.limit = val(8, 48, "limit")    # 8-bit constant, value 48
@@ -109,7 +109,7 @@ self.big   = val(128, 1 << 100)     # arbitrary-precision values work
 ```
 
 A `val` is an immutable constant of a given width. It can be read anywhere a
-signal can, but it is **not an assignment destination** — neither `|=` nor
+signal can, but it is **not an assignment destination**. Neither `|=` nor
 `*=` accepts it. The initial value is an ordinary Python integer of any
 magnitude; it is wrapped two's-complement style into the declared width, so
 `val(8, -1)` is `0xFF` and values wider than 64 bits are handled exactly.
@@ -121,12 +121,12 @@ wire [7:0]  VAL_limit_3 = 8'h30;
 ```
 
 :::tip
-You rarely need to construct `val` by hand in expressions or assignments —
-plain Python ints are auto-wrapped into a width-matched `val` for you. See
+You rarely need to construct `val` by hand in expressions or assignments.
+Plain Python ints are auto-wrapped into a width-matched `val` for you. See
 [integer literals](/userbook/core/expressions/#integer-literals-auto-wrap).
 :::
 
-## `mem_blk` and `mem_ele` — memory
+## `mem_blk` and `mem_ele`: memory
 
 A `mem_blk` declares a block of addressable storage:
 
@@ -135,7 +135,7 @@ self.buf = mem_blk(8, 4, "buf")     # 2**4 = 16 entries, 8 bits each
 ```
 
 The first argument is the data width per entry, the second the **index
-width** — the block holds `2**index_width` entries. In Verilog it becomes a
+width**. The block holds `2**index_width` entries. In Verilog it becomes a
 two-dimensional register array:
 
 ```verilog
@@ -155,7 +155,7 @@ The arguments are: the master `mem_blk`, the index signal, the element bit
 width, and `is_read` (`True` for a read element, `False` for a write
 element), plus the usual optional name.
 
-- A **read element** behaves as a combinational view of `blk[index]` — it
+- A **read element** behaves as a combinational view of `blk[index]`. It
   gets its own `MEM_BLOCK_INDEXER` wire, driven by a continuous assign:
 
   ```verilog
@@ -177,7 +177,7 @@ element), plus the usual optional name.
 
 The worked example is `tc28_mem_blk`, which drives a gated write port and a
 same-cycle combinational read port, and preloads the memory array directly
-from its testbench — the program-loading pattern.
+from its testbench. This is the program-loading pattern.
 
 ## Inspecting a signal
 
@@ -224,13 +224,13 @@ module MODULE_top0_0(
 ```
 
 The `clk` and `mrst` (master reset) ports are added automatically to every
-module — you never declare them.
+module. You never declare them.
 
 ## Where next
 
-- [Expressions](/userbook/core/expressions/) — combining signals with
+- [Expressions](/userbook/core/expressions/): combining signals with
   operators and slices.
-- [Assignment](/userbook/core/assignment/) — which operator goes with which
+- [Assignment](/userbook/core/assignment/): which operator goes with which
   signal kind.
-- [Karray](/userbook/karray/basics/) — when a handful of signals grows into
+- [Karray](/userbook/karray/basics/): when a handful of signals grows into
   register files and structured arrays.

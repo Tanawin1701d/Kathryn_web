@@ -4,7 +4,7 @@ description: How multiple writes to the same register inside a pipeline stage ar
 ---
 
 Nothing stops you from assigning the same register twice inside one pipeline
-stage — both writes are built, both are emitted, and the
+stage. Both writes are built, both are emitted, and the
 [write-priority system](/userbook/priority/write-priority/) decides which one
 lands. The rule is:
 
@@ -38,14 +38,14 @@ The per-grant step of `a` reveals the winner unambiguously:
 
 | observed step | meaning |
 | --- | --- |
-| **+2 per grant** | the **last** write overrides (`a + v2`) — this is what happens |
+| **+2 per grant** | the **last** write overrides (`a + v2`): this is what happens |
 | +1 per grant | the first write would have won |
 | +3 per grant | both writes would have accumulated |
 
 The test bench asserts every non-stall delta of `a` equals 2: the second
 `a |= ...` overrides the first, exactly like the last non-blocking assignment
 winning in a hand-written Verilog `always` block. Note that the *losing* write
-is not merged or accumulated — `a` steps by `v2`, not `v + v2`.
+is not merged or accumulated: `a` steps by `v2`, not `v + v2`.
 
 ```mermaid
 flowchart TB
@@ -57,7 +57,7 @@ flowchart TB
 ## Different priorities: priority overrides order
 
 Test model `tc25_pip_zync_multi_assign_priority` is the same pipeline, but the
-two writes are wrapped in `with priority(...)` at different levels — and the
+two writes are wrapped in `with priority(...)` at different levels, and the
 **higher** priority is deliberately placed on the **first-declared** write:
 
 ```python
@@ -73,7 +73,7 @@ with pip(self.pip_cons[0], auto_req=True):
 ```
 
 Now `a` steps by **+1** per grant, not +2. If program order still decided, the
-last-declared `+2` write would win as in tc24 — instead the high-priority write
+last-declared `+2` write would win as in tc24. Instead, the high-priority write
 dominates even though it appears first in the source. Priority, not
 declaration order, picks the winner.
 
@@ -95,12 +95,12 @@ explicit. Full API on the
 ## Between stages
 
 Writes in *different* stages of the same pipeline target different registers in
-the idiomatic style (`a`, `b`, `c` …), so no conflict arises. When two stages —
-or a stage and some parallel flow — do write the same register, the resolution
+the idiomatic style (`a`, `b`, `c` …), so no conflict arises. When two stages
+(or a stage and some parallel flow) do write the same register, the resolution
 is exactly the same as above: each write is guarded by its own stage's grant
 condition, and if both guards fire on the same clock edge, priority (then
 program order) decides. The pipeline adds no extra ordering rule of its own.
 
-The same mechanics apply outside pipelines too — the `par` variants of these
+The same mechanics apply outside pipelines too. The `par` variants of these
 experiments (`tc14`/`tc15`) and the emitted-Verilog view are on the
 [Write Priority](/userbook/priority/write-priority/) page.

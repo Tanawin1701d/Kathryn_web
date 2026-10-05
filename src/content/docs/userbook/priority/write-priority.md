@@ -1,9 +1,9 @@
 ---
 title: Write Priority
-description: Every assignment carries a priority — how priorities are set, scoped, and used to resolve same-register write conflicts.
+description: Every assignment carries a priority. This page covers how priorities are set, scoped, and used to resolve same-register write conflicts.
 ---
 
-Every assignment in Kathryn — every update event — carries an integer
+Every assignment in Kathryn (every update event) carries an integer
 **priority**. When several writes target the same register, the emitter sorts
 them by priority inside the register's `always` block, placing the
 highest-priority write **last** so that under non-blocking (`<=`) semantics it
@@ -11,7 +11,7 @@ dominates. Larger value wins; ties keep program order (the update pool sorts
 stably), so the last-declared write wins a tie.
 
 The priority applied to an assignment is read **at the moment the assignment is
-built** — set the priority *before* the assignment it should govern.
+built**. Set the priority *before* the assignment it should govern.
 
 This is the **Decentralized Update** abstraction: many independent writers, one
 register, resolved by declared priority (highest sorted last, wins):
@@ -33,12 +33,12 @@ so new host constants appear automatically):
 
 | constant | value | meaning |
 | --- | --- | --- |
-| `DEFAULT_UE_PRI_MIN` | 0 | floor of the scale — the implicit zero every wire falls back to |
-| `DEFAULT_UE_PRI_FALLBACK` | 1 | an explicit `wire.default(v)` — beats the implicit zero, loses to every real write |
+| `DEFAULT_UE_PRI_MIN` | 0 | floor of the scale: the implicit zero every wire falls back to |
+| `DEFAULT_UE_PRI_FALLBACK` | 1 | an explicit `wire.default(v)`: beats the implicit zero, loses to every real write |
 | `DEFAULT_UE_PRI_USER` | 10 | default for user assignments in auto mode |
 | `DEFAULT_UE_PRI_INTERNAL_MIN` | 50 | low end of the band reserved for internal events |
 | `DEFAULT_UE_PRI_INTERNAL_MAX` | 100 | high end of the internal band |
-| `DEFAULT_UE_PRI_RST` | 2147483647 (`i32::MAX`) | reset writes — maximum, dominates everything |
+| `DEFAULT_UE_PRI_RST` | 2147483647 (`i32::MAX`) | reset writes: maximum, dominates everything |
 | `DEFAULT_UE_SUB_PRIORITY_USER` | 0 | default sub-priority, the tie-breaker below `priority` |
 
 ```python
@@ -52,8 +52,8 @@ explicit.
 :::caution
 `DEFAULT_UE_PRI_USER` (10) sits **below** the internal band (50–100), which the
 flow-block machinery uses for its own state registers. A manual priority above
-50 competes with those internal events rather than with your other writes —
-stay under it unless you know exactly which internal event you are overriding.
+50 competes with those internal events rather than with your other writes.
+Stay under it unless you know exactly which internal event you are overriding.
 :::
 
 ## Setting the priority
@@ -66,12 +66,12 @@ from kathryn import (priority, set_priority, set_priority_auto,
 | call | effect |
 | --- | --- |
 | `set_priority(p)` | pin every subsequent assignment to manual priority `p` until changed |
-| `set_priority_auto()` | return to auto mode — priority resets to `DEFAULT_UE_PRI_USER` |
+| `set_priority_auto()` | return to auto mode; priority resets to `DEFAULT_UE_PRI_USER` |
 | `get_priority()` | the value that will be applied to subsequently-built assignments |
 | `get_priority_mode()` | `"Auto"` or `"Manual"` |
 | `priority(p)` | context manager: manual `p` on enter, previous mode/value restored on exit |
 
-The context manager is the idiomatic form — it governs exactly the assignments
+The context manager is the idiomatic form. It governs exactly the assignments
 in its body and restores whatever was active before, whether that was auto mode
 or another manual value:
 
@@ -91,7 +91,7 @@ assert get_priority() == 77      # restored to the manual 77, not to auto
 The two `par` test models `tc14`/`tc15` isolate the rule: three parallel
 branches assign the same register on the same cycle.
 
-### Same priority — program order breaks the tie (tc14)
+### Same priority: program order breaks the tie (tc14)
 
 ```python
 SAME_PRI = DEFAULT_UE_PRI_USER + 1
@@ -115,7 +115,7 @@ REG_x[7:0] <= VAL_val_10[7:0];
 REG_x[7:0] <= VAL_val_15[7:0];   // last ⇒ x settles to 15
 ```
 
-### Different priorities — priority overrides order (tc15)
+### Different priorities: priority overrides order (tc15)
 
 ```python
 PRI_LOW, PRI_MID, PRI_HIGH = (DEFAULT_UE_PRI_USER + n for n in (1, 2, 3))
@@ -139,7 +139,7 @@ REG_x[7:0] <= VAL_val_15[7:0];   // +2
 REG_x[7:0] <= VAL_val_5[7:0];    // +3 last ⇒ x settles to 5
 ```
 
-`x` settles to 5 even though `x <= 15` was declared last — priority, not
+`x` settles to 5 even though `x <= 15` was declared last. Priority, not
 declaration order, decides.
 
 ```mermaid
@@ -155,7 +155,7 @@ flowchart LR
 
 ## Reset dominance
 
-`reg.reset(v)` binds its write at `DEFAULT_UE_PRI_RST` — the maximum — so it
+`reg.reset(v)` binds its write at `DEFAULT_UE_PRI_RST` (the maximum), so it
 sorts last in the register's `always` block and dominates every user
 assignment on any cycle where the reset condition holds:
 

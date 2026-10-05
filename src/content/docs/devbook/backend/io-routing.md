@@ -1,6 +1,6 @@
 ---
 title: I/O Routing
-description: How IoWire chains thread signals across module boundaries — LCA-based internal routing, global routing of marked ports, and dependency remapping.
+description: How IoWire chains thread signals across module boundaries, with LCA-based internal routing, global routing of marked ports, and dependency remapping.
 ---
 
 In hand-written Verilog, a signal crossing a module boundary needs an
@@ -20,7 +20,7 @@ pub struct IoWire {
     ident              : HcpIdent,
     bit_width          : i32,
     is_input           : bool,
-    actual_src_signal_i: Option<HcpIdent>, // the ORIGIN signal — reuse anchor
+    actual_src_signal_i: Option<HcpIdent>, // the ORIGIN signal, reuse anchor
     agent_src_signal_i : Option<HcpIdent>, // the immediate driver at THIS level
     explicit_name      : Option<String>,   // user-facing port name (None = auto)
 }
@@ -43,7 +43,7 @@ HCP.
 flowchart TB
     SRC["origin signal REG_x<br/>(deep module)"] --> W1["IoWire (OUT)<br/>actual_src = REG_x<br/>agent = REG_x"]
     W1 --> W2["IoWire (OUT)<br/>actual_src = REG_x<br/>agent = wire below"]
-    W2 --> LCA["LCA module<br/>(no wire — crossing point)"]
+    W2 --> LCA["LCA module<br/>(no wire, crossing point)"]
     LCA --> W3["IoWire (IN)<br/>actual_src = REG_x<br/>agent = wire above"]
     W3 --> DST["destination module<br/>reads module-local IoWire"]
 ```
@@ -53,7 +53,7 @@ stamps an `HcpIoMark { is_input, io_name }` (`hcp_assign.rs`) on a reg/wire the
 user wants exposed at the **top level**. Marks are input to the *global*
 routing pass below; `Module::gather_io_marked_hcps` collects them.
 
-## io_op.rs — IoWire helpers
+## io_op.rs: IoWire helpers
 
 `src/backends/common/io_op.rs` provides the three primitives both passes use:
 
@@ -83,13 +83,13 @@ actual source (or `IO_IN_anon` for source-less input chains).
 internal pass, so the same `(actual_src, direction)` pair is never routed
 twice through a module.
 
-## graph.rs — traversal and ancestor paths
+## graph.rs: traversal and ancestor paths
 
 `src/backends/common/graph.rs` supplies the module-tree utilities:
 
 ```rust
 /// Lazy pre-order DFS over the module subtree. The arena is passed per step,
-/// so the borrow is held only inside next_module — callers use it freely
+/// so the borrow is held only inside next_module, so callers use it freely
 /// between steps.
 pub struct DfsModuleIter { stack: Vec<ModuleIdent> }
 impl DfsModuleIter {
@@ -112,15 +112,15 @@ level before the joint ascent, and it fails loudly on the two inconsistency
 cases: dereferencing a top module's default parent handle, and two modules
 that never meet (different trees).
 
-## Pass 1 — internal routing (LCA-based)
+## Pass 1: internal routing (LCA-based)
 
 `src/backends/common/internal_routing.rs` threads each *referenced* signal from
 its owning module to each module that uses it. Per module, three steps
 (`route_and_remap_io_module`):
 
-1. **Gather** — `Module::gather_dep_hcps` walks every HCP's full UpdateEvent
+1. **Gather**: `Module::gather_dep_hcps` walks every HCP's full UpdateEvent
    tree (and Expression operands) into a `HashSet<HcpIdent>`.
-2. **Route** — any dep whose `master_module_i` differs from the current module
+2. **Route**: any dep whose `master_module_i` differs from the current module
    is cross-module. `route_io_hw_comp` computes the two LCA paths and calls
    `route_io_base`, which builds the chain:
 
@@ -139,11 +139,11 @@ its owning module to each module that uses it. Per module, three steps
 
    Each hop's agent is the wire built one hop earlier, so the chain reads
    source → `OUT` ports up to just below the LCA → `IN` ports down to the
-   destination module. The LCA itself gets no wire — it is the crossing point
+   destination module. The LCA itself gets no wire. It is the crossing point
    where the child's exported port is visible as a parent-scope net. If source
    and destination already share a module, the original ident is returned
    unchanged.
-3. **Remap** — `Module::remap_dep_hcps(&remap, arena)` rewrites every handle in
+3. **Remap**: `Module::remap_dep_hcps(&remap, arena)` rewrites every handle in
    the module's UE trees (recursively through `UeGrp`/`UeCond`/`UeSwitch`,
    including `clk_src_i` via `remap_clk_src`) from the old ident to the
    module-local IoWire. After this, the module is self-contained: every signal
@@ -160,9 +160,9 @@ flowchart LR
 `route_and_remap_io_model` is just the `DfsModuleIter` loop over the whole
 tree.
 
-## Pass 2 — global routing (IO-marked ports)
+## Pass 2: global routing (IO-marked ports)
 
-`src/backends/common/glob_routing.rs` handles user-marked top-level ports —
+`src/backends/common/glob_routing.rs` handles user-marked top-level ports:
 signals that must reach the top module regardless of who references them.
 `route_glob_io_hw_comp` reads the direction off the `HcpIoMark` and builds a
 chain along `find_module_path_to_top`:
@@ -170,14 +170,14 @@ chain along `find_module_path_to_top`:
 - **Output marks** (`mark_output`): built bottom-up (own module → top); every
   level's IoWire carries the actual source, driven by the wire one level below.
 - **Input marks**: the marked HCP is a *destination*, so the chain has no
-  actual source. It is built top-down with `build_io_wire_opt_src` — the top
+  actual source. It is built top-down with `build_io_wire_opt_src`. The top
   port is a primitive unbound input, each lower wire is driven by the one
   above, and finally the marked HCP itself is driven from the nearest IoWire
   via `bind_src`. This is how the top-level `clk`/`mrst` wires created by
   `build_flow_as_top_module` become real input ports.
 
 The returned top IoWire gets `set_explicit_name(io_mark.io_name())`, which is
-why emitted top ports read `my_x`/`clk` instead of `IO_OUT_REG_x_1` —
+why emitted top ports read `my_x`/`clk` instead of `IO_OUT_REG_x_1`:
 `IoWire::gen_var_name_vb` prefers the explicit name.
 
 ## Port remapping at emission time
@@ -200,5 +200,5 @@ CLAUDE.md §5.6 describes this machinery as a single `routing.rs`; the file has
 since split into `internal_routing.rs` (LCA pass) and `glob_routing.rs`
 (top-level pass), both under `src/backends/common/`. The internal pass reuses
 wires via `find_reusable_io_wire`; the global pass currently builds its chains
-fresh (no reuse lookup) — one mark, one chain.
+fresh (no reuse lookup): one mark, one chain.
 :::

@@ -29,7 +29,7 @@ pub struct IdentBase {
 
 Field by field:
 
-- **`global_id`** — drawn from a process-wide `AtomicU64`
+- **`global_id`**: drawn from a process-wide `AtomicU64`
   (`GLOBAL_MODEL_ID` in the same file) at construction:
 
   ```rust
@@ -41,17 +41,17 @@ Field by field:
   }
   ```
 
-  It uniquely identifies every object ever created in the process — it never
+  It uniquely identifies every object ever created in the process. It never
   resets, even across `ModelArena::reset()`. Treat it as opaque; equality and
   hashing use it, nothing should depend on its absolute value.
-- **`is_user_com`** — whether the object was declared by the user (`mk_*`
+- **`is_user_com`**: whether the object was declared by the user (`mk_*`
   factory) or generated internally (`make_*`). See
   [Factories & CRUD](/devbook/core/factories-and-crud/).
-- **`abs_name_buf` / `rel_name_buf`** — fixed-size inline UTF-8 buffers. The
+- **`abs_name_buf` / `rel_name_buf`**: fixed-size inline UTF-8 buffers. The
   *relative* name is what the user wrote; the *absolute* name is the globally
   unique name built from a type prefix, the relative name, and the global ID
   (e.g. `REG_counter_42`).
-- **`arena_handle`** — the slot stamped in by `ArenaGroup::insert`, so the
+- **`arena_handle`**: the slot stamped in by `ArenaGroup::insert`, so the
   ident can be resolved back to the object.
 
 An ident is a `Copy` identity card whose `arena_handle` resolves the real
@@ -73,7 +73,7 @@ flowchart LR
 ### Zero-allocation identity
 
 Names live in `[u8; 256]` inline buffers, not `String`s. That makes
-`IdentBase` — and therefore every `*Ident` type — a plain `Copy` value with
+`IdentBase` (and therefore every `*Ident` type) a plain `Copy` value with
 **no heap allocation and no destructor**. This matters because ident copies
 are pervasive: every push into a `Vec<HcpIdent>`, every closure capture, every
 return value is a bitwise copy. Equality is cheap too:
@@ -91,7 +91,7 @@ The trade-off is a hard cap: `set_abs_name` asserts
 
 ## The Identifiable trait
 
-Everything stored in an arena — objects and idents alike — implements
+Everything stored in an arena (objects and idents alike) implements
 `Identifiable` (`src/model/common/identifier.rs`):
 
 ```rust
@@ -113,7 +113,7 @@ pub trait Identifiable {
 Only the two `get_ident_base*` accessors are required; everything else is a
 default method. `ArenaGroup::insert` calls `set_arena_handle` through this
 trait, which is how objects learn their own slot. Unique-name construction is
-per-type rather than part of the trait — e.g.
+per-type rather than part of the trait, e.g.
 `HcpIdent::build_unique_hcp_name` and `ModuleIdent::build_unique_module_name`
 format `"{PREFIX}_{rel_name}_{global_id}"` using the type's canonical prefix.
 
@@ -189,7 +189,7 @@ impl HcpIdent {
 
 `HcpSensitiveType` (`Clocked` / `Combinational` / `ReadOnly`) illustrates a
 house rule: **each type declares its own intrinsic properties at its
-constructor call site** — `Reg` passes `Clocked`, `Wire` passes
+constructor call site**: `Reg` passes `Clocked`, `Wire` passes
 `Combinational`, `Val`/`Expression` pass `ReadOnly`. There is deliberately no
 central `match hw_type { ... }` deriving it, because a central switch is a
 maintenance trap: a new component type silently lands in the wrong arm.
@@ -209,7 +209,7 @@ pub struct ModuleIdent {
 ```
 
 The default `ArenaHandle` (generation `u32::MAX`) doubles as the "no parent"
-sentinel — it can never resolve, so misuse panics rather than aliasing.
+sentinel. It can never resolve, so misuse panics rather than aliasing.
 `depth_level` is stamped by `stamp_module_to_parent_module`
 (`src/model/module/arena_factory_module.rs`) from the module-trace-stack
 length, and is later used by the common-ancestor walk in cross-module IO
@@ -226,8 +226,8 @@ routing.
 - **Raw pointers** (the C++ original) are exactly what the port set out to
   eliminate. Any `T*`-style reference in ported code becomes a `TIdent`.
 
-The cost is one level of indirection — resolving an ident requires the arena
-— which is precisely what the take/replace-back discipline in the
+The cost is one level of indirection (resolving an ident requires the arena),
+which is precisely what the take/replace-back discipline in the
 [Memory Model](/devbook/core/memory-model/) manages.
 
 ## The `_i` naming convention
@@ -242,7 +242,7 @@ self.sync_reg_i: HcpIdent;                     // struct field
 
 Two extra rules from the house style:
 
-- **No single-letter handle names** (`h`, `r`, `s`) — even for short-lived
+- **No single-letter handle names** (`h`, `r`, `s`). Even for short-lived
   locals inside a take/replace-back block, use the descriptive `_i` name it
   would have at the use site (`user_hold_i`, `user_reset_i`).
 - Single letters are acceptable only for the *taken object* itself
@@ -250,6 +250,6 @@ Two extra rules from the house style:
 
 :::note
 Older files still use bare names (`state`, `asm`, `syn`, ...). The convention
-is applied as files are touched — fix names you encounter, but do not do a
+is applied as files are touched. Fix names you encounter, but do not do a
 mass rename in a single PR.
 :::

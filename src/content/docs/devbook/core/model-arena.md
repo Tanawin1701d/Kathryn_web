@@ -3,8 +3,8 @@ title: The Model Arena
 description: ArenaGroup generational slots, ModelArena as the single central store, and why dangling handles are impossible.
 ---
 
-Every long-lived model object in Kathryn2 — every register, wire, update
-event, flow node, flow block, and module — lives inside one struct:
+Every long-lived model object in Kathryn2 (every register, wire, update
+event, flow node, flow block, and module) lives inside one struct:
 `ModelArena` (`src/model/model_arena.rs`). Nothing in the model owns another
 model object by value, `Box`, or `Rc`; all cross-references are `Copy`
 [ident handles](/devbook/core/ident-pattern/) that resolve back into the
@@ -13,7 +13,7 @@ arena.
 This page covers the storage primitive (`ArenaGroup<T>`) and the central
 store built on top of it.
 
-## ArenaGroup — a generational arena
+## ArenaGroup: a generational arena
 
 `ArenaGroup<T>` (`src/common/arena_base.rs`) is the storage primitive for
 every object category. A handle into it carries both a slot index and a
@@ -111,7 +111,7 @@ pub fn free(&mut self, handle: ArenaHandle) {
 ```
 
 Any handle taken *before* the free now carries a stale generation. If a later
-insert reuses the same index, the slot's generation has moved on again — so a
+insert reuses the same index, the slot's generation has moved on again, so a
 stale handle can never silently alias the new occupant. It fails the
 `assert_eq!` and panics immediately, turning what would be a use-after-free in
 C++ into a loud, debuggable crash.
@@ -129,7 +129,7 @@ impl Default for ArenaHandle {
 `generation = u32::MAX` can never match a live slot (generations start at 0
 and only increment on free/reuse), so an uninitialised or cleared ident also
 panics on first access instead of reading arbitrary data. This same sentinel
-doubles as a semantic "none" — e.g. `ModuleIdent`'s default
+doubles as a semantic "none", e.g. `ModuleIdent`'s default
 `master_module_handle` means "no parent / top module".
 
 ### take / replace_back
@@ -141,7 +141,7 @@ get-while-taken are caught by `debug_assert!`s on `ArenaNode`. The rationale
 and usage rules are covered in the
 [Memory Model](/devbook/core/memory-model/) chapter.
 
-## ModelArena — one typed group per object type
+## ModelArena: one typed group per object type
 
 `ModelArena` owns one `ArenaGroup<T>` field per concrete type. Excerpt from
 `src/model/model_arena.rs`:
@@ -180,7 +180,7 @@ pub struct ModelArena {
     pub(super) hcp_pending_buffer   : Vec<(HcpIdent, bool)>,
     pub(super) flow_block_init_stack: Vec<(FlowBlockIdent, BlockTrackStatus)>,
 
-    // flow-block arenas — one group per FlowBlockType variant
+    // flow-block arenas: one group per FlowBlockType variant
     pub(super) flow_block_seqs : ArenaGroup<FlowBlockSeq>,
     pub(super) flow_block_pars : ArenaGroup<FlowBlockPar>,
     // ... conds, elifs, zero-cond/switch, pick, loops, wait, pipeline, zync
@@ -215,15 +215,15 @@ flowchart TB
 Besides the groups, `ModelArena` carries the mutable state that drives a
 deterministic build (all managed in `src/model/arena_impl.rs`):
 
-- `top_module` — the registered top `ModuleIdent`; set once via
+- `top_module`: the registered top `ModuleIdent`; set once via
   `set_top_module`.
-- `module_trace_stack` — `(ModuleIdent, ModuleInitStage)` pairs recording
+- `module_trace_stack`: `(ModuleIdent, ModuleInitStage)` pairs recording
   which module is being initialised and at which
   [build phase](/devbook/architecture/overview/). Factories register new
   components against the stack top.
-- `hcp_pending_buffer` — HCPs created during the `FlowBlockBuild` stage,
+- `hcp_pending_buffer`: HCPs created during the `FlowBlockBuild` stage,
   drained into the owning module when the pass finishes.
-- `flow_block_init_stack` — the nesting stack of flow blocks under
+- `flow_block_init_stack`: the nesting stack of flow blocks under
   construction, with a `BlockTrackStatus` used for conditional-chain
   bookkeeping.
 
@@ -233,7 +233,7 @@ deterministic build (all managed in `src/model/arena_impl.rs`):
   into the arena and pass `*Ident` handles around.
 - **Adding a new object type** means: a new `ArenaGroup` field, plus entries
   in **both** `ModelArena::new` and `ModelArena::reset`
-  (`src/model/arena_impl.rs`) — forgetting `reset` leaks state across
+  (`src/model/arena_impl.rs`). Forgetting `reset` leaks state across
   designs.
 - **Do not access `pub(super)` groups from outside `src/model/`.** Backend
   code that extends `ModelArena` (extra `impl ModelArena` blocks such as
@@ -244,6 +244,6 @@ deterministic build (all managed in `src/model/arena_impl.rs`):
 If you hit an `ArenaHandle generation mismatch` panic, the handle you are
 holding was captured before its object was freed or before insertion stamped
 the real handle. The most common bug shape is copying an ident *before*
-`insert` — always read the ident back from the arena after insertion, as
+`insert`. Always read the ident back from the arena after insertion, as
 every `add_*` method does.
 :::

@@ -1,6 +1,6 @@
 ---
 title: Debug System
-description: The dprint! tracing system — flag categories, output modes, the zero-cost embedded-constant pattern, and how to add a new flag.
+description: The dprint! tracing system, covering flag categories, output modes, the zero-cost embedded-constant pattern, and how to add a new flag.
 ---
 
 Kathryn2 ships a small in-crate tracing system under `src/debug/` (`mod.rs`,
@@ -13,7 +13,7 @@ Kathryn2 ships a small in-crate tracing system under `src/debug/` (`mod.rs`,
 ## Quick start
 
 ```rust
-// main.rs — initialise once before anything else
+// main.rs: initialise once before anything else
 debug::init()
     .flags(&[DebugFlag::ArenaImpl, DebugFlag::BackendVerilog])
     .to_console()
@@ -53,13 +53,13 @@ fn main() {
 ```
 
 :::note
-`.build()` panics if called a second time — there is exactly one debug
+`.build()` panics if called a second time. There is exactly one debug
 session per process run. If you never call `debug::init().build()`, the
 system is simply silent: every `dprint!` is a no-op. That is the correct
 state for production runs.
 :::
 
-## Debug flags — categories
+## Debug flags: categories
 
 Each flag represents a logical area of the codebase. You enable only the
 categories you care about; all others produce no output and cost nothing.
@@ -113,7 +113,7 @@ debug::init()
     .build();
 ```
 
-Flags not listed are disabled — their `dprint!` calls vanish at zero cost.
+Flags not listed are disabled. Their `dprint!` calls vanish at zero cost.
 
 ## Writing debug messages
 
@@ -126,7 +126,7 @@ dprint!(DebugFlag::BackendBase,    "Routing {} from {} to {}", sig, src_mod, dst
 dprint!(DebugFlag::ModelFlowBlock, "Built seq block with {} nodes", count);
 ```
 
-The macro signature mirrors `println!` — a flag, a format string, then any
+The macro signature mirrors `println!`: a flag, a format string, then any
 number of arguments. Any type that implements `Display` or `Debug` works in
 the format string.
 
@@ -141,10 +141,10 @@ Each line is formatted by `DebugSink::write_entry`
 [BACKEND_BASE   ]  src/backends/common/internal_routing.rs:112  |  Routing clk: top → sub_a
 ```
 
-- **Flag tag** — fixed-width uppercase (15 characters), so columns stay aligned.
-- **Source location** — file path and line number, auto-filled by the macro
+- **Flag tag**: fixed-width uppercase (15 characters), so columns stay aligned.
+- **Source location**: file path and line number, auto-filled by the macro
   via `file!()` / `line!()`.
-- **Your message** — the formatted string you provided.
+- **Your message**: the formatted string you provided.
 
 ### Zero-cost when disabled
 
@@ -196,7 +196,7 @@ The file is created when `.build()` is called (via the crate's buffered
 `FileWriter`); `.build()` panics with `"debug: cannot create log file"` if it
 cannot be created, so parent directories must already exist.
 
-### Both — console and file simultaneously
+### Both: console and file simultaneously
 
 ```rust
 debug::init()
@@ -214,19 +214,19 @@ Every debug line appears on stdout **and** is written to the file.
 | Interactive development, watching output live | `.to_console()` |
 | Long runs, post-mortem analysis | `.to_file("logs/run.log")` |
 | CI / automated tests where both are useful | `.to_both("logs/ci.log")` |
-| Production — no debugging needed | *(don't call `debug::init()`)* |
+| Production, no debugging needed | *(don't call `debug::init()`)* |
 
 ## How it works inside
 
 The hot path is deliberately minimal. Flag state lives in a static table of
-one `AtomicBool` per variant — no heap, no hash, no lock:
+one `AtomicBool` per variant: no heap, no hash, no lock:
 
 ```rust
 // src/debug/mod.rs
 const ATOMIC_FALSE: AtomicBool = AtomicBool::new(false);
 pub(crate) static FLAG_TABLE: [AtomicBool; DebugFlag::COUNT] = [ATOMIC_FALSE; DebugFlag::COUNT];
 
-/// Hot-path flag check — single array index + Relaxed load, no allocation.
+/// Hot-path flag check: single array index + Relaxed load, no allocation.
 #[inline(always)]
 pub fn is_flag_enabled(flag: DebugFlag) -> bool {
     FLAG_TABLE[flag as usize].load(Ordering::Relaxed)
@@ -235,7 +235,7 @@ pub fn is_flag_enabled(flag: DebugFlag) -> bool {
 
 The output sink (`DebugSink` in `config.rs`) lives in a
 `OnceLock<Mutex<DebugSink>>` and is only locked when a line is actually
-written — i.e. after the flag check has already passed. `DebugBuilder::build`
+written, i.e. after the flag check has already passed. `DebugBuilder::build`
 flips the `AtomicBool` for each enabled flag, then installs the sink; the
 `OnceLock` is what makes a second `.build()` panic.
 
@@ -268,7 +268,7 @@ pub fn add_reg(&mut self, reg: Reg) -> HcpIdent {
 }
 ```
 
-This is purely a readability convenience — both styles compile to identical
+This is purely a readability convenience. Both styles compile to identical
 code. The constant is evaluated at compile time; `DBG` carries no runtime
 overhead.
 
@@ -283,7 +283,7 @@ legitimately emits to two categories, name the constants after the flags:
 When you need to trace a new area (e.g. `Sim`, `Controller`, `Codegen`), only
 `src/debug/flags.rs` changes.
 
-**Step 1 — append a variant and bump `COUNT` (plus the `ALL` array):**
+**Step 1: append a variant and bump `COUNT` (plus the `ALL` array):**
 
 ```rust
 pub enum DebugFlag {
@@ -303,7 +303,7 @@ impl DebugFlag {
 }
 ```
 
-**Step 2 — add a `Display` arm:**
+**Step 2: add a `Display` arm:**
 
 ```rust
 impl fmt::Display for DebugFlag {
@@ -317,10 +317,10 @@ impl fmt::Display for DebugFlag {
 }
 ```
 
-**Step 3 — use it:**
+**Step 3: use it.**
 
 ```rust
-dprint!(DebugFlag::Sim, "Tick {} — state machine entered {:?}", tick, state);
+dprint!(DebugFlag::Sim, "Tick {}: state machine entered {:?}", tick, state);
 ```
 
 Nothing else in the codebase needs to change. `FLAG_TABLE` grows
@@ -332,7 +332,7 @@ matching the existing 15-character tags) so the source-location column stays
 aligned across all output lines.
 :::
 
-## Reference — full API
+## Reference: full API
 
 ### `debug::init()` → `DebugBuilder`
 
@@ -354,11 +354,11 @@ Returns a fresh builder. Must be followed by `.build()`.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `flag` | `DebugFlag` (any expr) | The category to check — inline path or file-level const |
+| `flag` | `DebugFlag` (any expr) | The category to check: inline path or file-level const |
 | `fmt` | string literal | Format string, same syntax as `println!` |
 | `args…` | any `Display`/`Debug` | Format arguments |
 
-Defined with `#[macro_export]` — available everywhere in the crate with no
+Defined with `#[macro_export]`, so it is available everywhere in the crate with no
 `use` import needed.
 
 ### `DebugFlag` constants
@@ -387,6 +387,6 @@ but available for the deferred-format pattern above.
 
 ---
 
-*Module source: `src/debug/` — `mod.rs` (macro, flag table, public API),
+*Module source: `src/debug/`, with `mod.rs` (macro, flag table, public API),
 `flags.rs` (the `DebugFlag` enum), `config.rs` (`DebugBuilder`, `DebugSink`,
 `OutputMode`).*

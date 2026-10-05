@@ -7,7 +7,7 @@ Kathryn ships 39 worked examples under `test/model/`, numbered `tc1` … `tc39`
 with no gaps. Every file is **self-contained**: it describes the model, provides
 a `build()` function that emits Verilog, and carries its own
 **cocotb simulation** that asserts the intended behaviour end-to-end through a
-real simulator. They are the ground truth for how each feature behaves — when a
+real simulator. They are the ground truth for how each feature behaves. When a
 tutorial page and your intuition disagree, run the example.
 
 Each entry links to the tutorial page that covers its feature.
@@ -36,9 +36,9 @@ Each entry links to the tutorial page that covers its feature.
 | 9 | `tc9_cdowhile` | Do-while: the body runs at least once, then repeats while `x < 3`. | [Loops](/userbook/flow/loops/) |
 | 10 | `tc10_zswitch` | Zero-cycle switch: an out wire driven combinationally from `sel` across three cases. | [State Machines](/userbook/flow/state-machines/) |
 | 11 | `tc11_wait` | Wait blocks: `sywait` (fixed cycles) and `scwait` (condition) delaying the next assignment. | [Waits](/userbook/flow/waits/) |
-| 12 | `tc12_pick` | Pick block: a multi-way select that is NOT mutex-chained — every matching `pif` fires; `pidef` is the default. | [Pick](/userbook/flow/pick/) |
+| 12 | `tc12_pick` | Pick block: a multi-way select that is NOT mutex-chained; every matching `pif` fires; `pidef` is the default. | [Pick](/userbook/flow/pick/) |
 | 13 | `tc13_forever_scwait` | The "processor loop" pattern: an endless `cwhile` handshaking with the outside world through `scwait`, plus always-on bare comb logic beside the loop. | [Waits](/userbook/flow/waits/) |
-| 16 | `tc16_zif_chain_same_reg` | zif/zelif/zelse chain writing one reg three values — lowers to a single clocked priority mux. | [Conditionals](/userbook/flow/conditionals/) |
+| 16 | `tc16_zif_chain_same_reg` | zif/zelif/zelse chain writing one reg three values; lowers to a single clocked priority mux. | [Conditionals](/userbook/flow/conditionals/) |
 
 ## Write priority
 
@@ -55,8 +55,8 @@ Each entry links to the tutorial page that covers its feature.
 | 21 | `tc21_pip_zync_cond_stall` | A stage-2 conditional one-shot stall: a `cif` guard fires `sywait(5)` once, stalling the pipe 5 cycles. | [Stalls & Bubbles](/userbook/pipelines/stalls-and-bubbles/) |
 | 22 | `tc22_pip_zync_stall_bubble` | A one-cycle stall bubble: `arb.stall()` pulsed once punches a single bubble into the pipeline. | [Stalls & Bubbles](/userbook/pipelines/stalls-and-bubbles/) |
 | 23 | `tc23_pip_zync_flush_deadlock` | A one-shot `arb.flush()` holds the arbiter's reset high, jamming the pipe permanently at (5, 4, 4). | [Flush & Hazards](/userbook/pipelines/flush-and-hazards/) |
-| 24 | `tc24_pip_zync_multi_assign_order` | The same register assigned twice in one clocked block — probes which write wins (last-write override). | [Assignment Ordering](/userbook/pipelines/multi-assign-ordering/) |
-| 25 | `tc25_pip_zync_multi_assign_priority` | tc24's double write wrapped in `priority(...)` — the higher-priority (first-declared) write wins instead. | [Assignment Ordering](/userbook/pipelines/multi-assign-ordering/) |
+| 24 | `tc24_pip_zync_multi_assign_order` | The same register assigned twice in one clocked block; probes which write wins (last-write override). | [Assignment Ordering](/userbook/pipelines/multi-assign-ordering/) |
+| 25 | `tc25_pip_zync_multi_assign_priority` | tc24's double write wrapped in `priority(...)`; the higher-priority (first-declared) write wins instead. | [Assignment Ordering](/userbook/pipelines/multi-assign-ordering/) |
 | 26 | `tc26_zync_fanout` | One producer fires TWO consumer pipelines in lockstep via a multi-arb zync with `mode="all"`. | [Fanout](/userbook/pipelines/fanout/) |
 | 27 | `tc27_zync_parity_fanout` | Conditional fan-out: per-bind conditions route the producer to a different consumer by parity (`mode="any"`). | [Fanout](/userbook/pipelines/fanout/) |
 
@@ -92,7 +92,7 @@ testbenches encode the *intended* behaviour and stay red until the fix lands.
 | --- | --- | --- | --- |
 | 29 | `tc29_karray_regfile` | A 4-entry Karray as a tiny register file: field-wise writes and whole-element `{field: source}` writes. | [Conversion & Resize](/userbook/karray/conversion-and-resize/) |
 | 30 | `tc30_karray_dynamic_index` | Dynamic element reads: binary addresses at all four indices, plus a read-side custom-fn (reduce) index. | [Indexing](/userbook/karray/indexing/) |
-| 31 | `tc31_karray_dynamic_assign` | Dynamic element writes: binary address, one-hot custom fn, and a whole-element map — each landing on exactly one element. | [Dynamic Writes](/userbook/karray/dynamic-writes/) |
+| 31 | `tc31_karray_dynamic_assign` | Dynamic element writes: binary address, one-hot custom fn, and a whole-element map, each landing on exactly one element. | [Dynamic Writes](/userbook/karray/dynamic-writes/) |
 | 32 | `tc32_karray_cus_index` | The custom-fn index in depth: per-element compare enables, element map writes, an int-literal source, and a reduce read on the same array. | [Dynamic Writes](/userbook/karray/dynamic-writes/) |
 | 33 | `tc33_karray_reduce_read` | Reduce reads: a max-by-data fold, an extras fold that carries a running sum, and a 2-D pin-and-fold. | [Reduce](/userbook/karray/reduce/) |
 | 34 | `tc34_karray_to_karray` | Karray-to-karray element copy: fields paired by exact name+width; non-matching fields skipped with a warning. | [Conversion & Resize](/userbook/karray/conversion-and-resize/) |
@@ -127,7 +127,7 @@ flowchart TB
 ## Running the examples
 
 Each file registers itself into a shared cocotb pool at import time, and one
-entry point discovers and runs them all — there is no per-test Makefile:
+entry point discovers and runs them all. There is no per-test Makefile:
 
 ```bash
 PYTHONPATH=py python test/run_cocotb.py                    # all cases, icarus
@@ -137,8 +137,8 @@ PYTHONPATH=py python test/run_cocotb.py icarus tc2_par     # one case
 
 The simulator argument defaults to `icarus` (iverilog); `verilator` is also
 supported and needs verilator ≥ 5.036. Each `build()` follows the standard
-pipeline — `reset()`, construct the module, `build_model(...)`,
-`emit_verilog(...)` — described in
+pipeline (`reset()`, construct the module, `build_model(...)`,
+`emit_verilog(...)`) described in
 [Building & Emitting](/userbook/modules/building-and-emitting/), and each
 case's emitted Verilog plus one VCD per testbench coroutine lands in
 `test/.model_output/<tcname>/`.

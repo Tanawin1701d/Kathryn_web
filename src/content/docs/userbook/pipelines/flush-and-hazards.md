@@ -8,7 +8,7 @@ signal is asserted, **every grant on that boundary is cleared**
 (`set_reset(sig)`, or the `flush()` convenience that binds a constant-1 drive
 in flow context). Where a hold merely freezes the handshake (see
 [Stalls & Bubbles](/userbook/pipelines/stalls-and-bubbles/)), a reset discards
-it — and that is both the point of a flush and its hazard.
+it. That is both the point of a flush and its hazard.
 
 ## The hazard, demonstrated
 
@@ -35,13 +35,13 @@ the pipeline recovers. The flush does not recover:
 | --- | --- | --- | --- | --- |
 | free-run | 1 … 5 | one behind | two behind | +1 per cycle |
 | flush lands | **5** | **4** | **4** | arb1's grant is cleared |
-| … forever | 5 | 4 | 4 | deadlock — no stage ever fires again |
+| … forever | 5 | 4 | 4 | deadlock: no stage ever fires again |
 
 The reset keeps clearing `arb1`'s grant, so stage 1 never completes another
 hand-off. The in-flight request that would have advanced the chain was
 destroyed rather than paused, and with the handshake state gone there is
-nothing left to re-arm the boundary. The pipeline jams at `(5, 4, 4)` for good
-— only the module's master reset gets it back to `(0, 0, 0)`.
+nothing left to re-arm the boundary. The pipeline jams at `(5, 4, 4)` for good.
+Only the module's master reset gets it back to `(0, 0, 0)`.
 
 ```mermaid
 sequenceDiagram
@@ -57,7 +57,7 @@ sequenceDiagram
 :::caution
 `tc23` is deliberately a *negative* example: it encodes the deadlock so the
 behaviour is pinned down by tests. Treat a bare `flush()` on a mid-pipeline
-boundary as destructive — flushing clears the grants, but nothing re-launches
+boundary as destructive. Flushing clears the grants, but nothing re-launches
 the stages that were depending on them.
 :::
 
@@ -72,7 +72,7 @@ pip(meta, auto_restart=True)
 `auto_restart` routes the arbiter's user reset into the block's **start**
 signal, so a flush *re-launches* the pipeline stage instead of merely clearing
 it. The flush still discards the in-flight transaction (that is what a flush is
-for — killing mispredicted or stale work), but the stage arms itself again
+for: killing mispredicted or stale work), but the stage arms itself again
 afterwards rather than waiting for a hand-off that can never come.
 
 ```mermaid
@@ -92,8 +92,8 @@ Use the pattern:
 
 ## Practical guidance
 
-- **Prefer holds for flow control.** If you only need to pause — back-pressure,
-  a slow consumer, a hazard window — use `set_hold`/`stall()`. Holds preserve
+- **Prefer holds for flow control.** If you only need to pause (back-pressure,
+  a slow consumer, a hazard window), use `set_hold`/`stall()`. Holds preserve
   the handshake and always recover.
 - **Reserve resets for discarding work**, and pair them with `auto_restart` (or
   an explicit re-launch path) on every stage that must keep running afterwards.
@@ -103,8 +103,8 @@ Use the pattern:
   unprepared chain. Binding your own 1-bit signal with
   `pip_con.set_reset(sig)` keeps the flush window explicit.
 - **Master reset always wins.** Whatever state a flush leaves behind, holding
-  the module's master reset returns every register to its `reset(...)` value —
-  reset writes carry the maximum priority (see
+  the module's master reset returns every register to its `reset(...)` value.
+  Reset writes carry the maximum priority (see
   [Write Priority](/userbook/priority/write-priority/)).
 
 ## Related pages

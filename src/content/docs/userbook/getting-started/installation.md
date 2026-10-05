@@ -14,17 +14,17 @@ pip install kathryn
 
 :::caution[Rewrite status]
 This book documents the **Rust + Python rewrite** of Kathryn. The rewrite is
-under active development — some subsystems of the C++ original are not yet
+under active development. Some subsystems of the C++ original are not yet
 ported, and it has not yet been verified to the standard of the paper's
-evaluation. The paper-evaluated, verified implementation is the C++ version —
-see the [Kathryn C++ book](/cppbook/getting-started/introduction/).
+evaluation. The paper-evaluated, verified implementation is the C++ version.
+See the [Kathryn C++ book](/cppbook/getting-started/introduction/).
 :::
 
 ## Install from PyPI
 
 The package is [`kathryn` on PyPI](https://pypi.org/project/kathryn/); the
 current release is **0.1.0** (first release, September 2026). Python 3.9 or
-newer is the only requirement — the package declares
+newer is the only requirement. The package declares
 `requires-python = ">=3.9"`.
 
 ```bash
@@ -73,7 +73,7 @@ Release 0.1.0 ships wheels for:
 | macOS arm64 (11.0+) | CPython 3.9, 3.11–3.14                                |
 | Windows x86-64      | CPython 3.9–3.14                                      |
 
-A few combinations have no wheel — CPython 3.10 on macOS, and CPython 3.15
+A few combinations have no wheel: CPython 3.10 on macOS, and CPython 3.15
 outside Linux x86-64. There pip falls back to the source distribution and
 compiles the Rust core, which needs the toolchain described below.
 
@@ -99,7 +99,7 @@ two more things on your machine:
   pip install "maturin>=1.7,<2.0"
   ```
 
-Clone (or otherwise obtain) the Kathryn repository and work from its root —
+Clone (or otherwise obtain) the Kathryn repository and work from its root,
 the directory containing `Cargo.toml` and `pyproject.toml`. Note that the
 Rust *crate* is named `Kathryn2`, but the Python *package* you import is
 plain `kathryn`.
@@ -192,21 +192,21 @@ supported and needs verilator ≥ 5.036. Each case writes its Verilog and one
 VCD per testbench coroutine to `test/.model_output/<case>/`.
 
 :::note
-You do not need the model tests to *use* Kathryn — they are the project's
+You do not need the model tests to *use* Kathryn. They are the project's
 verification harness. `pytest py/tests` alone needs no Verilog simulator.
 :::
 
 ## Troubleshooting
 
-- **pip starts compiling Rust** — there is no wheel for your interpreter and
+- **pip starts compiling Rust**: there is no wheel for your interpreter and
   platform, so pip fell back to the source distribution. Install a Rust
   toolchain (above), or use an interpreter version that has a wheel.
-- **`maturin develop` complains about a missing virtualenv** — it refuses to
+- **`maturin develop` complains about a missing virtualenv**: it refuses to
   install into a system Python. Activate a venv (or conda env) first.
-- **`import kathryn` fails with an extension import error** — the native
+- **`import kathryn` fails with an extension import error**: the native
   module `kathryn._kathryn` was not built for your current interpreter.
   Re-run `maturin develop` inside the environment you are importing from.
-- **Stale behavior after a Rust change** — rebuild with `maturin develop`;
+- **Stale behavior after a Rust change**: rebuild with `maturin develop`;
   the compiled extension is only refreshed by a build.
 
 ## Where next

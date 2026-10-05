@@ -15,7 +15,7 @@ follow. The source of truth is `CLAUDE.md` at the repository root (sections 3,
   (`module.rs` defines `Module`).
 - **One primary type per file**; small companion types (enums, helper
   structs) may live alongside.
-- Submodule directories use a `mod.rs` that only re-exports — no logic.
+- Submodule directories use a `mod.rs` that only re-exports, with no logic.
 
 ### Types
 
@@ -25,7 +25,7 @@ follow. The source of truth is `CLAUDE.md` at the repository root (sections 3,
   `HcpReadable`, `HcpAccessible`).
 - Enum variants: `PascalCase`. Avoid C-style `SCREAMING_PREFIX_VARIANT`.
 
-### Ident variables — the `_i` suffix
+### Ident variables: the `_i` suffix
 
 Any **variable or field** whose type is an `*Ident` handle (`NcpIdent`,
 `HcpIdent`, `FlowBlockIdent`, `ModuleIdent`, …) must carry an `_i` suffix so
@@ -55,7 +55,7 @@ it.
 | `mk(name, ...)` | User-declared shorthand (`is_user_com = true`) |
 | `make_<thing>` | Arena factory, system/internal (`is_user_com = false`) |
 | `mk_<thing>` | Arena factory, user-declared (`is_user_com = true`) |
-| `get_<field>` / `get_<field>_mut` | Getters — no bare-field getters |
+| `get_<field>` / `get_<field>_mut` | Getters; no bare-field getters |
 | `add_<thing>` | Push into a `Vec` or arena |
 | `get_<things>` | Plural collection getter returning `&Vec<…>` |
 | `take_<thing>` / `replace_back_<thing>` | The only arena read/write surface (see [Factories and CRUD](/devbook/core/factories-and-crud/)) |
@@ -82,7 +82,7 @@ flowchart LR
 
 `HwComponentType::global_prefix` defines the canonical short prefix for each
 HW type (`REG`, `WIRE`, `SR_ST`, `MODULE`, ...). Use those when constructing
-unique names in `build_unique_name` — do not invent new ones.
+unique names in `build_unique_name`. Do not invent new ones.
 
 ## Code style
 
@@ -99,7 +99,7 @@ Key rules:
 - **Multi-line signatures** when there are 3+ parameters: one parameter per
   line, closing delimiter on its own line, trailing comma.
 - **`_i` suffix** on any variable or field whose type is a `*Ident` handle.
-- **Brief comments** — one sentence, explain *why* not *what*; no
+- **Brief comments**: one sentence, explain *why* not *what*; no
   multi-paragraph docstrings.
 
 A real excerpt showing several of these at once
@@ -134,7 +134,7 @@ conventions in the sense that violating them will fail review:
   mutate through `take_*` / `replace_back_*`
   ([Factories and CRUD](/devbook/core/factories-and-crud/)).
 - **One match per polymorphic family.** New HCP/UE/flow-block variants add
-  one arm to the single dispatch match, plus a trait impl — nothing else
+  one arm to the single dispatch match, plus a trait impl, nothing else
   ([Dispatch](/devbook/core/dispatch/)).
 - **Anything added to the arena goes in both `ModelArena::new` and `reset`**
   ([Memory Model](/devbook/core/memory-model/)).
@@ -147,19 +147,19 @@ conventions in the sense that violating them will fail review:
 - **The baseline is 0 errors.** `cargo build` must complete cleanly
   (warnings are acceptable), and `cargo build --features python` must also
   stay at 0 errors. Any new error you introduce is yours to fix.
-- **Run `cargo build` after non-trivial changes** — do not batch up a day of
+- **Run `cargo build` after non-trivial changes**. Do not batch up a day of
   edits and hope.
 - **Do not mutate remote state without explicit approval.** No `git push`,
   `cargo publish`, or anything similar without the owner asking for it.
 - **Default to editing existing files.** Do not add documentation files to
   the repository unless asked; `CLAUDE.md` is the exception.
 - **New patterns go into `CLAUDE.md`.** When you introduce a pattern that
-  future contributors must follow, document it there — project-scoped facts
+  future contributors must follow, document it there. Project-scoped facts
   belong in the repo, not in any agent's session memory.
 
 :::tip
 When debugging a change, prefer the built-in tracing system over ad-hoc
-`println!` calls — see the [Debug System](/devbook/tooling/debug-system/).
+`println!` calls. See the [Debug System](/devbook/tooling/debug-system/).
 Enabled flags cost nothing when off, so `dprint!` lines can stay in the code.
 :::
 
@@ -174,7 +174,7 @@ first:
 | Full controller-driven flow-block construction | `buildAll` / `buildFlow` orchestration; the Python DSL currently drives lifecycle explicitly |
 | `Box`, `nest`, `PmVal`, `ModelInterface` | Not ported |
 | `ModuleSimEngine`, `ModuleGen`, `ModelDebugger` | No simulation/codegen engine yet |
-| `controller` hooks | `ctrl->on_module_init_components` etc. — only `clock_mode.rs` and `asm_mode.rs` are ported |
+| `controller` hooks | `ctrl->on_module_init_components` etc.; only `clock_mode.rs` and `asm_mode.rs` are ported |
 
 When porting a struct that depends on one of these, scope the new struct to
 fields whose dependencies *do* exist rather than stubbing the missing ones.
@@ -182,5 +182,5 @@ fields whose dependencies *do* exist rather than stubbing the missing ones.
 The Python layer works around the missing controller by driving the stages
 itself: `Module.__init__` opens a `CompInit` scope for the `@init` methods, and
 `gen_flow()` opens a `FlowBlockInit` scope per module for the `@flow` methods.
-The two-phase split is therefore live — it is enforced by the trace-stack
+The two-phase split is therefore live. It is enforced by the trace-stack
 asserts and by convention rather than by a controller object.

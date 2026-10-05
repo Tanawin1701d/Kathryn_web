@@ -1,12 +1,12 @@
 ---
 title: Counter
-description: The DynCounter CCP — chained conditional adds committed once per cycle, with .value and .now views.
+description: The DynCounter CCP. It chains conditional adds and commits once per cycle, with .value and .now views.
 ---
 
 `counter` is a small complex component (CCP): a clocked register plus a
 **chain of conditional adds** that is committed into it once per cycle. It is
 the shape you reach for whenever several independent conditions each want to
-bump the same count — a free list, an occupancy counter, a credit counter —
+bump the same count (a free list, an occupancy counter, a credit counter),
 and you would otherwise hand-build a chain of adders and a mux per contributor.
 
 ```python
@@ -32,8 +32,8 @@ class occupancy(Module):
         self.cnt.update()                   # cnt <= chain head
 ```
 
-Each `add(amount, enable)` chains **one combinational stage** —
-`enable ? prev + amount : prev` — onto the counter. `update()` commits the head
+Each `add(amount, enable)` chains **one combinational stage**
+(`enable ? prev + amount : prev`) onto the counter. `update()` commits the head
 of the chain into the backing register as one clocked statement in the current
 flow scope; the chain then restarts from the register. So the adds
 **accumulate**: with both enables high, `cnt' = cnt + 5`.
@@ -43,7 +43,7 @@ flowchart LR
     REG["cnt register<br/>(committed value)"] --> S0["stage 0<br/>en1 ? +2 : hold"]
     S0 --> S1["stage 1<br/>en2 ? +3 : hold"]
     S1 --> HEAD["chain head<br/>(.now)"]
-    HEAD -->|"update() — one clocked statement"| REG
+    HEAD -->|"update(): one clocked statement"| REG
 ```
 
 ## API
@@ -52,10 +52,10 @@ flowchart LR
 | --- | --- |
 | `counter(bit_width, name=None)` | Construct. The value wraps mod `2**bit_width`. |
 | `.add(amount, enable=None)` | Chain one stage. `amount` may be a signal or an int (wrapped to counter width). Without `enable` the add is unconditional. Returns the new chain head as a `SignalRef`. |
-| `.update()` | Commit the chain head into the register — one clocked statement in the current scope. |
+| `.update()` | Commit the chain head into the register, as one clocked statement in the current scope. |
 | `.value` | The **committed** register: what the counter reads after the clock edge. |
 | `.now` | The **chain head**: the uncommitted combinational value (the register itself when nothing is pending). |
-| `.reset(value)` | Reset value of the backing register — mirrors `reg.reset`. |
+| `.reset(value)` | Reset value of the backing register. Mirrors `reg.reset`. |
 | `.width` | The declared bit width. |
 | `.ident` | The underlying `CcpIdent`. |
 
@@ -66,7 +66,7 @@ be read anywhere:
 self.cnt.value.mark_output("cnt_out")
 ```
 
-`.now` is what you read when you need this cycle's *pending* total — for
+`.now` is what you read when you need this cycle's *pending* total, for
 example to decide, in the same cycle, whether the count will overflow:
 
 ```python
@@ -112,12 +112,12 @@ end
 assign EXPR_cnt_ADD0_9535 = REG_cnt_CNT_9520[2:0] + VAL_val2_9533[2:0];
 ```
 
-An unconditional `add` skips the mux entirely — the commit reads the adder
+An unconditional `add` skips the mux entirely. The commit reads the adder
 expression directly (`REG_free_CNT <= EXPR_free_ADD0`).
 
 Note the reset write is emitted **last** in the clocked block, at
 `DEFAULT_UE_PRI_RST`, so a held master reset pins the counter at its reset
-value regardless of what the chain says — the usual
+value regardless of what the chain says. This is the usual
 [write-priority](/userbook/priority/write-priority/) rule.
 
 :::note
@@ -129,16 +129,16 @@ flow block if the commit should only happen on certain steps.
 
 ## Worked example
 
-`tc39_dyn_counter` is exactly the two counters above — a 3-bit counter with two
-enabled adds plus a `now` probe, and a 4-bit enable-less counter — with a
+`tc39_dyn_counter` is exactly the two counters above (a 3-bit counter with two
+enabled adds plus a `now` probe, and a 4-bit enable-less counter), with a
 cocotb testbench driving every enable combination and checking the modular
 wrap. See the [Examples Gallery](/userbook/examples/gallery/).
 
 ## Where next
 
-- [Combinational Helpers](/userbook/lib/combinational/) — `sum_cnt`, which
+- [Combinational Helpers](/userbook/lib/combinational/): `sum_cnt`, which
   pairs naturally with a counter when the increment is "how many of these
   fired".
-- [Write Priority](/userbook/priority/write-priority/) — why the reset write
+- [Write Priority](/userbook/priority/write-priority/): why the reset write
   wins.
-- [Arbiters](/userbook/pipelines/arbiters/) — the other user-facing CCP.
+- [Arbiters](/userbook/pipelines/arbiters/): the other user-facing CCP.

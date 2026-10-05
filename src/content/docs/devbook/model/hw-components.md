@@ -44,11 +44,11 @@ pub enum HwComponentType {
 | `Val` | `VAL` | Compile-time constant. |
 | `MemBlockIndexer` | `MEM_BLOCK_INDEXER` | Indexed read/write accessor into a `MemBlock`. |
 | `Expression` | `EXPR` | Combinational logic expression; dependencies gathered manually from its operands. |
-| `IoWire` | `IO_WIRE` | Module boundary port — see [I/O Routing](/devbook/backend/io-routing/). |
+| `IoWire` | `IO_WIRE` | Module boundary port. See [I/O Routing](/devbook/backend/io-routing/). |
 | `MemBlock` | `MEM_BLOCK` | Memory array; all UE traffic goes through `MemBlockIndexer`. |
 
 The prefixes come from `HwComponentType::global_prefix()` and are the canonical
-short names used in generated unique names — do not invent new ones.
+short names used in generated unique names. Do not invent new ones.
 
 The discriminant order groups the 13 types into the four dependency-gathering
 bands the `const` lists carve out:
@@ -79,7 +79,7 @@ pub const UE_BOUNDARY   : usize = 10; // bump when inserting a UE-capable type
 pub const MAN_DEP_COUNT : usize = 1;
 pub const IO_WIRE_COUNT : usize = 1;
 pub const MEM_BLK_COUNT : usize = 1;
-// Derived — never edit directly; bump the group count above instead.
+// Derived: never edit directly; bump the group count above instead.
 pub const COUNT : usize = Self::UE_BOUNDARY + Self::MAN_DEP_COUNT
                         + Self::IO_WIRE_COUNT + Self::MEM_BLK_COUNT;
 
@@ -103,7 +103,7 @@ pub struct HcpIdent {
     ident_base     : IdentBase,
     hw_type        : HwComponentType,   // dispatch discriminant
     sensitive_type : HcpSensitiveType,  // Clocked / Combinational / ReadOnly
-    master_module_i: ModuleIdent,       // owning module — needed by IO routing
+    master_module_i: ModuleIdent,       // owning module, needed by IO routing
 }
 ```
 
@@ -114,7 +114,7 @@ pub struct HcpIdent {
   be assigned. It is **not** derived by a central `match hw_type { … }`: each
   component constructor declares its own value at its `HcpIdent::new(...)` call
   site (`Reg`/sp-regs/mem → `Clocked`, `Wire`/`IoWire` → `Combinational`,
-  `Val`/`Expression` → `ReadOnly`). A central switch is a maintenance trap — a
+  `Val`/`Expression` → `ReadOnly`). A central switch is a maintenance trap: a
   new type would silently land in the wrong arm. Python reads this as
   `PyHcpIdent.clocked` / `PyHcpIdent.sensitive_type`, with
   `HcpSensitiveType::is_clocked()` as the single source of the boolean.
@@ -141,7 +141,7 @@ surface used by the backend routing pass:
 
 ```rust
 pub trait HcpBase: HcpAssignable + HcpIdentifiable {
-    // Each concrete type routes itself back to its typed arena slot — zero match.
+    // Each concrete type routes itself back to its typed arena slot, zero match.
     fn replace_back_into_arena(self: Box<Self>, arena: &mut ModelArena);
 
     /// Default walks the UpdateEvent pool; Expression overrides to read its operands.
@@ -186,13 +186,13 @@ Every UE-capable component owns an `UpdatePool`
 (`src/model/hw_component/common/update_pool.rs`): a `Vec<UpdateEventIdent>`
 recording everything that ever drives this component. Key operations:
 
-- `add_update_event(ident)` — append (order preserved until sorted).
-- `sort_events(arena)` — sort by `(priority, sub_priority)` ascending; run once
+- `add_update_event(ident)`: append (order preserved until sorted).
+- `sort_events(arena)`: sort by `(priority, sub_priority)` ascending; run once
   per module by the backend's init phase.
-- `get_clock_mode` / `get_clk_src_i` plus the `is_*_consistent` checks — a pool
+- `get_clock_mode` / `get_clk_src_i` plus the `is_*_consistent` checks: a pool
   is expected to be single-clock-domain; the Verilog emitter reads the first
   event's mode/source for the sensitivity list.
-- `gather_dep_hcps` / `remap_dep_hcps` — recurse through the whole
+- `gather_dep_hcps` / `remap_dep_hcps`: recurse through the whole
   UpdateEvent tree (containers included) for the routing pass.
 
 The update-event types themselves and how priority resolves multiple writers
@@ -201,14 +201,14 @@ are covered in
 
 ## Component notes
 
-**Reg** (`src/model/hw_component/reg.rs`) — carries an optional
+**Reg** (`src/model/hw_component/reg.rs`): carries an optional
 `reset_val: Option<HcpIdent>`. `set_reset_val` records it;
 `try_build_reset(clk_src, mreset_i, arena)` (called by the module build after
 all HCPs are registered) builds a
 `make_ue_full(None, Some(mreset_i), reset_val, …, DEFAULT_UE_PRI_RST, …)` event
 so the master reset wins over every other write.
 
-**Wire** (`src/model/hw_component/wire.rs`) — always combinational
+**Wire** (`src/model/hw_component/wire.rs`): always combinational
 (`retrieve_clk_mode() == ClkFree`). Every wire gets a fallback event via
 `try_build_default`: an explicit `default_val` binds at
 `DEFAULT_UE_PRI_FALLBACK` (1), otherwise an implicit zero `Val` binds at
@@ -216,22 +216,22 @@ so the master reset wins over every other write.
 `DEFAULT_UE_PRI_USER` (10) on purpose: events are emitted in ascending priority
 order and the last write wins, so a fallback in the internal band (50+) would
 override the very assignments it exists to back up. `disable_default()` opts
-out entirely — used for externally driven wires such as the top-level
+out entirely. It is used for externally driven wires such as the top-level
 `clk`/`mrst` inputs, and `set_default_val` panics on a wire that opted out.
 
-**IoWire** (`src/model/hw_component/io_wire.rs`) — a boundary port storing
+**IoWire** (`src/model/hw_component/io_wire.rs`): a boundary port storing
 `is_input`, `actual_src_signal_i` (the origin signal, the reuse anchor) and
 `agent_src_signal_i` (the immediate driver at this hierarchy level). Its
 `do_asm` panics: IoWires are wired by the routing pass, never user-assigned.
 
-**Val / Expression** — read-only sources. `Expression`
+**Val / Expression**: read-only sources. `Expression`
 (`src/model/hw_component/expression.rs`) computes `op(operand_a, operand_b)`
 with per-operand slices (or a constant `operand_c`); comparison/logical ops
 have result width 1, others inherit `operand_a`'s width. It is the one
 `HW_TYPES_WITH_MAN_DEP` member: dependencies come from its operands, not from
 an UpdatePool.
 
-**Special registers** (`src/model/hw_component/sp_reg/`) — `StateReg`,
+**Special registers** (`src/model/hw_component/sp_reg/`): `StateReg`,
 `SyncReg`, `CntReg`, `CondWaitStateReg`, `CycleWaitStateReg`. These are the
 building blocks the flow-block schematics instantiate; each builds its own
 update events from a `TriggerSig` group. `StateReg` defines a local priority
@@ -239,7 +239,7 @@ ladder on top of `DEFAULT_UE_PRI_INTERNAL_MIN` (unset, then hold, set,
 soft-reset, interrupt, with master reset at `DEFAULT_UE_PRI_RST`) so the
 strongest write is emitted last in the always block and wins.
 
-**MemBlk / MemEle** — `MemBlock` is the storage array; `MemBlockIndexer`
+**MemBlk / MemEle**: `MemBlock` is the storage array; `MemBlockIndexer`
 (`mem_ele.rs`) is the UE-capable accessor that reads/writes it.
 
 ## Clock policy
@@ -252,7 +252,7 @@ edge mode).
 
 How a concrete clock source gets onto an update event:
 
-1. **`ClkFree` events need no wiring** — `clk_src_i` stays `None` and the
+1. **`ClkFree` events need no wiring**: `clk_src_i` stays `None` and the
    Verilog backend emits `always @(*)`.
 2. **User-level assignments** (an `AssignMeta` plus its UE) are built with
    `clk_src = None`. The source is filled in during the enclosing flow block's
@@ -266,11 +266,11 @@ How a concrete clock source gets onto an update event:
 `ExtSigType::Clk` is single-source by design: `FlowBlockBase::gen_clk_node`
 asserts exactly one clk signal per block (no OR fan-in, unlike hold/reset), so
 every block has one unambiguous clock net. The backend enforces the same rule
-at emission time — `sensitivity_list` panics on an edge-mode event with no
+at emission time: `sensitivity_list` panics on an edge-mode event with no
 resolved clock name rather than guessing a default `clk`.
 
 :::note
 `Nest` exists in the enum but is not implemented end-to-end
 (`take_hcp_vb` panics on it), and `MemBlk`/`MemEle`/`Val` emission began life
-as stubs — check the current `*_vb.rs` files before relying on them.
+as stubs. Check the current `*_vb.rs` files before relying on them.
 :::

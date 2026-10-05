@@ -1,18 +1,18 @@
 ---
 title: "Kride: an out-of-order RISC-V CPU"
-description: The Kathryn re-implementation of RIDECORE — an out-of-order superscalar RISC-V processor — used as the evaluation case study.
+description: The Kathryn re-implementation of RIDECORE, an out-of-order superscalar RISC-V processor, used as the evaluation case study.
 ---
 
 **Kride** (KRIDECORE) is the case study the Kathryn paper builds its evaluation on:
 a Kathryn re-implementation of **RIDECORE**, a Verilog out-of-order superscalar
 RISC-V processor (<https://github.com/ridecore/ridecore>). RIDECORE was chosen
-deliberately for its complex microarchitecture — hazard-aware pipelining,
+deliberately for its complex microarchitecture: hazard-aware pipelining,
 arbitration across multiple data structures, non-deterministic selection logic,
 and intricate semi-FIFO mechanisms. Modeling that complexity in Kathryn shows
 the framework can handle advanced designs, and by extension anything with
 simpler control flow.
 
-RIDECORE is used largely unmodified — only genuine defects were corrected
+RIDECORE is used largely unmodified. Only genuine defects were corrected
 (disabling its incorrectly implemented gshare branch predictor and fixing minor
 bugs), without altering its intended cycle-accurate microarchitecture. Kride
 targets the same RV32 ISA and runs programs compiled with the standard RISC-V
@@ -20,7 +20,7 @@ GCC toolchain (excluding system calls).
 
 ## Six-stage organization
 
-RIDECORE — and therefore Kride — is an out-of-order superscalar RISC-V CPU with
+RIDECORE (and therefore Kride) is an out-of-order superscalar RISC-V CPU with
 a **six-stage** pipeline: fetch, decode, dispatch, wake-up, execute, and
 complete/retire. The front end (fetch, decode, dispatch) is **in-order** and
 issues up to two instructions per cycle; the back end (wake-up, execute,
@@ -51,7 +51,7 @@ the `Rob` (`rob.h`) with the `StoreBuf` (`storeBuf.h`) at retire.
 Branch prediction is **not yet implemented** in Kride. `core/btb.h` and
 `core/gshare.h` exist in the tree but are entirely commented out, the
 `BTB_ENABLE` macro in `core/parameter.h` is left undefined, and the BTB/gshare
-paths in `core/fetch.h` are commented out — the structures are placeholders,
+paths in `core/fetch.h` are commented out. The structures are placeholders,
 not wired in. The reference RIDECORE runs with its branch predictor disabled
 too, so the two cores match in the comparison.
 :::
@@ -62,8 +62,8 @@ The case study lives under one example directory, split by concern:
 
 ```text
 src/example/o3/
-  core/          the microarchitecture — every pipeline stage and data structure
-  generation/    O3_gen — drive the model down the Verilog backend
+  core/          the microarchitecture: every pipeline stage and data structure
+  generation/    O3_gen: drive the model down the Verilog backend
   simulation/    o3_sim, TopSim, slot recorders, sim probes
   simCompare/    cycle-by-cycle co-simulation harness vs. RIDECORE (Verilator)
   countMeasure.py / countCompare.py   the LOC-measurement scripts
@@ -92,5 +92,5 @@ on the `phase-8-tcad-major-revised` branch.
 
 ## Where to go next
 
-- [Building and running](/cppbook/getting-started/build-and-run/) — how to
+- [Building and running](/cppbook/getting-started/build-and-run/): how to
   compile and drive a Kathryn design.

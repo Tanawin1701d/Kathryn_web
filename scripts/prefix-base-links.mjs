@@ -1,9 +1,9 @@
 // Post-build pass for the GitHub Pages mirror (base-path deploy).
 //
 // Astro only prefixes `base` onto URLs it generates itself (assets, sidebar,
-// pagefind, ...). Root-absolute links written in page content — markdown
+// pagefind, ...). Root-absolute links written in page content (markdown
 // `](/userbook/...)`, LinkCard hrefs, hero-action links, raw HTML in the
-// hero — come through verbatim, so under /Kathryn_web/ they would 404.
+// hero) come through verbatim, so under /Kathryn_web/ they would 404.
 // This script rewrites every remaining root-absolute href/src in the built
 // HTML to carry the base prefix. Links already prefixed by Astro are skipped
 // (lookahead), so the pass is idempotent.

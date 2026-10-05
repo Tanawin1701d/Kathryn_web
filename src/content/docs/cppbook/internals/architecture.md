@@ -1,13 +1,13 @@
 ---
 title: Architecture Overview
-description: How the C++ Kathryn is layered — the model in src/model, the Hybrid Simulator in src/sim, the Verilog generator in src/gen — and the program lifecycle from params file to generated artifacts.
+description: How the C++ Kathryn is layered (the model in src/model, the Hybrid Simulator in src/sim, the Verilog generator in src/gen) and the program lifecycle from params file to generated artifacts.
 ---
 
 Kathryn's C++ implementation is one executable built from three deliberately
 separated layers: the **model** (`src/model/`), which is the embedded language
 itself and does nothing but elaborate an in-memory graph of hardware; the
 **Hybrid Simulator** (`src/sim/`); and the **Verilog generator** (`src/gen/`).
-The two backends consume the same finished model — neither one redesigns it.
+The two backends consume the same finished model. Neither one redesigns it.
 This page is the map for the Developer Guide: where each layer lives, how a run
 travels through them, and where the artifacts land. It is the C++ sibling of
 the Rust devbook's [Architecture Overview](/devbook/architecture/overview/).
@@ -18,16 +18,16 @@ flowchart TB
     RD --> D["start dispatches on testType<br/>src/frontEnd/cmd/cfe.cpp"]
     D --> MGR["scenario manager<br/>constructs the top Module"]
     MGR --> MODEL["startModelKathryn<br/>ModelController finalizes the model"]
-    subgraph SIM["Hybrid Simulator — src/sim"]
+    subgraph SIM["Hybrid Simulator: src/sim"]
         SI["SimInterface testbench"] --> PBM["ProxyBuildMng<br/>generate C++ · compile · load .so"]
     end
-    subgraph GEN["Verilog generator — src/gen"]
+    subgraph GEN["Verilog generator: src/gen"]
         GC["GenController<br/>initEle · routeIo · generateEveryModule"]
     end
     MODEL --> SIM
     MODEL --> GEN
-    SIM --> SOUT["KOut — VCD waveforms and ZEP report"]
-    GEN --> VOUT["KOut — synthesizable Verilog"]
+    SIM --> SOUT["KOut: VCD waveforms and ZEP report"]
+    GEN --> VOUT["KOut: synthesizable Verilog"]
 ```
 
 ## Three layers, one model
@@ -41,7 +41,7 @@ flowchart TB
    (`src/model/controller/controller.h`): it keeps a module stack, a box stack,
    and per-type flow-block stacks, and every construct reports into it through
    `on_*` callbacks (`on_reg_init`, `on_wire_update`, `on_attach_flowBlock`,
-   ...). Building a model is pure elaboration — no simulation, no file output.
+   ...). Building a model is pure elaboration, with no simulation and no file output.
 2. **The Hybrid Simulator** (`src/sim/`) executes the model cycle-accurately.
    The `SimController` (`src/sim/controller/simController.h`) owns the event
    queue and cycle counter; the user-facing testbench base class is
@@ -53,7 +53,7 @@ flowchart TB
    [Verilog generation](/cppbook/backends/verilog-generation/).
 
 Because both backends read one model, the design you simulate is exactly the
-design you generate — the property the Kride verification leans on.
+design you generate. This is the property the Kride verification leans on.
 
 ## The mirror rule
 
@@ -66,11 +66,11 @@ component-for-component:
 
 | Model primitive | Simulator proxy | Generator proxy |
 | --- | --- | --- |
-| `Reg` — `src/model/hwComponent/register/register.h` | `RegSimEngine` — `src/sim/modelSimEngine/hwComponent/register/registerSim.h` | `RegGen` — `src/gen/proxyHwComp/register/regGen.h` |
-| `Wire` — `src/model/hwComponent/wire/wire.h` | `WireSimEngine` — `.../hwComponent/wire/wireSim.h` | `WireGen` — `.../proxyHwComp/wire/wireGen.h` |
-| `expression` — `src/model/hwComponent/expression/expression.h` | `expressionSimEngine` — `.../hwComponent/expression/expressionSim.h` | `ExprGen` — `.../proxyHwComp/expression/exprGen.h` |
-| `MemBlock` — `src/model/hwComponent/memBlock/MemBlock.h` | `MemSimEngine` — `.../hwComponent/memBlk/memSim.h` | `MemGen` — `.../proxyHwComp/memBlock/memGen.h` |
-| `Module` — `src/model/hwComponent/module/module.h` | `ModuleSimEngine` — `.../hwComponent/module/moduleSim.h` | `ModuleGen` — `.../proxyHwComp/module/moduleGen.h` |
+| `Reg` (`src/model/hwComponent/register/register.h`) | `RegSimEngine` (`src/sim/modelSimEngine/hwComponent/register/registerSim.h`) | `RegGen` (`src/gen/proxyHwComp/register/regGen.h`) |
+| `Wire` (`src/model/hwComponent/wire/wire.h`) | `WireSimEngine` (`.../hwComponent/wire/wireSim.h`) | `WireGen` (`.../proxyHwComp/wire/wireGen.h`) |
+| `expression` (`src/model/hwComponent/expression/expression.h`) | `expressionSimEngine` (`.../hwComponent/expression/expressionSim.h`) | `ExprGen` (`.../proxyHwComp/expression/exprGen.h`) |
+| `MemBlock` (`src/model/hwComponent/memBlock/MemBlock.h`) | `MemSimEngine` (`.../hwComponent/memBlk/memSim.h`) | `MemGen` (`.../proxyHwComp/memBlock/memGen.h`) |
+| `Module` (`src/model/hwComponent/module/module.h`) | `ModuleSimEngine` (`.../hwComponent/module/moduleSim.h`) | `ModuleGen` (`.../proxyHwComp/module/moduleGen.h`) |
 
 ```mermaid
 flowchart LR
@@ -91,7 +91,7 @@ path) with `readParamKathryn(argv[1])` and hands the resulting `PARAM` map (a
 `std::map<std::string, std::string>` parsed by
 `src/frontEnd/cmd/paramReader.cpp`) to `start()` in
 `src/frontEnd/cmd/cfe.cpp`. `start()` dispatches on the `testType` key to a
-scenario manager — `testSimple` runs the `src/test/autoSim/` regression suite,
+scenario manager: `testSimple` runs the `src/test/autoSim/` regression suite,
 `testO3Sim`/`testKrideSim` run the Kride out-of-order CPU simulations,
 `testGenO3` generates its Verilog, `testRiscv`/`testGenRiscv` drive the
 in-order RISC-V example, and so on (see
@@ -117,13 +117,13 @@ void O3_GEN_MNG::startGen(PARAM& params){
 }
 ```
 
-- **Build** — `mMod(...)` constructs the top module; its constructor and
+- **Build**: `mMod(...)` constructs the top module; its constructor and
   `flow()` elaborate the whole design through the `ModelController`.
-- **Finalize** — `startModelKathryn()` (`src/kathryn.cpp`) calls
+- **Finalize**: `startModelKathryn()` (`src/kathryn.cpp`) calls
   `getControllerPtr()->start()`, which closes out the global module's
   component and design-flow phases. The model is now complete and read-only
   as far as the backends are concerned.
-- **Consume** — for generation, `GenController::start()` runs
+- **Consume**: for generation, `GenController::start()` runs
   `initEle()` → `routeIo()` → `generateEveryModule()` (proxy creation,
   hierarchical IO routing, then file emission); `startSynthesis()` can
   optionally hand the result to `synthesisRunner/launchVivado.sh`. For
@@ -131,18 +131,18 @@ void O3_GEN_MNG::startGen(PARAM& params){
   `ProxyBuildMng` (`src/sim/modelSimEngine/base/proxyBuildMng.h`) generates
   one optimized C++ translation unit from the proxies, compiles it via
   `modelCompile/startGen.sh`, and dynamically loads the resulting `.so`.
-- **Reset** — `resetKathryn()` clears the global IO pool and resets the
+- **Reset**: `resetKathryn()` clears the global IO pool and resets the
   model, sim, and gen controllers, so the auto-test manager
   (`src/test/autoSim/simMng.cpp`) can run many designs in one process.
 
 ## Where artifacts land
 
-- **`KOut/<scenario>/`** — all generated output, one subdirectory per
+- **`KOut/<scenario>/`**: all generated output, one subdirectory per
   scenario, addressed from the params file: simulation runs point `prefix` at
   it (VCD waveforms, ZEP profiler report), generation runs point `genFolder`
   at it (`<topFileName>.v`). Example: `params/o3GenParams` sets
   `genFolder = .../KOut/o3Gen`.
-- **`modelCompile/`** — the simulator's scratch build area: generated C++ in
+- **`modelCompile/`**: the simulator's scratch build area: generated C++ in
   `modelCompile/generated/`, the compiled shared object in
   `modelCompile/build/`, driven by `modelCompile/startGen.sh`. The
   `buildSimMode` params key (e.g. `gcr`) selects which of the
@@ -151,15 +151,15 @@ void O3_GEN_MNG::startGen(PARAM& params){
   `src/sim/modelSimEngine/base/proxyBuildMode.h`.
 
 Both path roots are anchored on the `KATHRYN_PROJECT_DIR` build definition, so
-runs work from the `build/` directory. Never hand-edit either tree — they are
+runs work from the `build/` directory. Never hand-edit either tree. They are
 regenerated on every run. Params keys are cataloged in
 [Parameter files](/cppbook/backends/parameters/).
 
 ## Where this guide goes next
 
-- [The model controller](/cppbook/internals/model-controller/) — the
+- [The model controller](/cppbook/internals/model-controller/): the
   elaboration stacks and `on_*` callback protocol in detail.
-- [The simulator JIT](/cppbook/internals/sim-jit/) — how `ProxyBuildMng`
+- [The simulator JIT](/cppbook/internals/sim-jit/): how `ProxyBuildMng`
   turns proxies into a compiled `.so`.
-- [Generator passes](/cppbook/internals/gen-passes/) — `initEle`, IO routing,
+- [Generator passes](/cppbook/internals/gen-passes/): `initEle`, IO routing,
   and module writing inside `src/gen/`.

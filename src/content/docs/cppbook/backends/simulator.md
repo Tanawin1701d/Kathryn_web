@@ -1,13 +1,13 @@
 ---
 title: "The Hybrid Simulator"
-description: The cycle-accurate event-driven simulator — it generates C++ from the model, compiles it to a .so, dlopen's it, and runs the cycle loop, emitting VCD waveforms and the ZEP profiler report.
+description: The cycle-accurate event-driven simulator. It generates C++ from the model, compiles it to a .so, dlopen's it, and runs the cycle loop, emitting VCD waveforms and the ZEP profiler report.
 ---
 
 The **Hybrid Simulator** (`src/sim/`) is Kathryn's cycle-accurate,
 event-driven simulator. It does not interpret the model directly. Instead it
 **generates optimized C++ source from the elaborated model, compiles that
 source into a shared object, `dlopen`s the `.so`, and drives a cycle loop**
-through it — the same model that the [Verilog generator](/cppbook/backends/verilog-generation/)
+through it. It is the same model that the [Verilog generator](/cppbook/backends/verilog-generation/)
 consumes, so the design you simulate is the design you generate.
 
 ## The JIT build pipeline
@@ -41,7 +41,7 @@ flowchart LR
     D --> L["cycle loop<br/>SimController::start"]
 ```
 
-### buildSimMode — g / c / r
+### buildSimMode: g / c / r
 
 Which of those three stages actually run is controlled by the **`buildSimMode`**
 parameter key. `getSPBM` (`src/sim/modelSimEngine/base/proxyBuildMode.cpp`)
@@ -53,10 +53,10 @@ reads the value and turns on a stage for each letter it finds in the string:
 | `c` | **c**ompile it to a `.so` | `SPB_COMPILE` |
 | `r` | **r**un the loaded `.so` | `SPB_RUN` |
 
-So `buildSimMode = gcr` (the value used by almost every shipped params file —
+So `buildSimMode = gcr` (the value used by almost every shipped params file:
 `smParams`, `o3Params`, `krideParams`) means generate, compile, and
-run. Because the match is by substring, dropping a letter skips that stage —
-useful, for example, to re-run a previously compiled `.so` without regenerating
+run. Because the match is by substring, dropping a letter skips that stage.
+This is useful, for example, to re-run a previously compiled `.so` without regenerating
 it.
 
 :::note
@@ -102,8 +102,8 @@ triggers.
 
 `SimController::start` (`src/sim/controller/simController.cpp`) drains a
 priority event queue (`EventQ`). For each cycle it gathers all events scheduled
-at the current cycle, then runs them in two edge phases — **negative edge
-first, then positive edge** — each phase split into *start*, *collect data*,
+at the current cycle, then runs them in two edge phases (**negative edge
+first, then positive edge**), each phase split into *start*, *collect data*,
 and *start-next-cycle* passes:
 
 ```mermaid
@@ -121,7 +121,7 @@ The loop terminates when the queue is empty or the next event's cycle exceeds
 
 ## Where to go next
 
-- [Parameter files](/cppbook/backends/parameters/) — the full key reference,
+- [Parameter files](/cppbook/backends/parameters/): the full key reference,
   including `vcdFile`, `profFile`, and `buildSimMode`.
-- [The Verilog generator](/cppbook/backends/verilog-generation/) — the other
+- [The Verilog generator](/cppbook/backends/verilog-generation/): the other
   backend that reads the same model.

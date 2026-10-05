@@ -6,9 +6,9 @@ description: Class-based modules with @init (eager hardware declaration) and @fl
 A Kathryn design is organized into **modules**. You define one by extending the
 `Module` base class and tagging methods with two decorators:
 
-- **`@init`** — hardware declaration. Runs **eagerly**, inside the module's
+- **`@init`**: hardware declaration. Runs **eagerly**, inside the module's
   scope, the moment you construct the instance.
-- **`@flow`** — flow-block construction. Runs **deferred**: registered at
+- **`@flow`**: flow-block construction. Runs **deferred**: registered at
   construction, executed later by a single global `gen_flow()` pass.
 
 ```python
@@ -37,12 +37,12 @@ the class name.
 ## Why two phases?
 
 Hardware must exist before flows can reference it, and *all* modules' hardware
-should exist before *any* module's flows are built — flows routinely reach
+should exist before *any* module's flows are built. Flows routinely reach
 across module boundaries (a child's flow reading a parent's register, or vice
 versa). Splitting declaration (eager) from flow construction (deferred) makes
 the whole design's hardware available by the time the first flow runs.
 
-The two phases split across two moments in time — construction versus the
+The two phases split across two moments in time: construction versus the
 global pass:
 
 ```mermaid
@@ -83,14 +83,14 @@ All modules share **one** flow pool: constructing several modules queues all
 their `@flow` methods, and a single top-level `gen_flow()` builds every one of
 them, in registration order. Each flow method runs with its own module's scope
 re-opened, so `with seq(): ...` blocks attach to the right module. (The pool
-is non-consuming — calling `gen_flow()` again re-runs the flow methods — so
+is non-consuming (calling `gen_flow()` again re-runs the flow methods), so
 call it once per build; see
 [Building & Emitting](/userbook/modules/building-and-emitting/).)
 
 ## Nesting modules
 
 Instantiate one module inside another's `@init` and the parent/child
-relationship is tracked automatically — the child is constructed while the
+relationship is tracked automatically. The child is constructed while the
 parent's scope is open, so it attaches under the parent:
 
 ```python
@@ -151,7 +151,7 @@ methods.
 
 ## The top module
 
-One module must be designated the **top** of the design — the root the build
+One module must be designated the **top** of the design: the root the build
 pass starts from:
 
 ```python
@@ -160,12 +160,12 @@ set_top(top)          # register as the design's top; call once, after construct
 ```
 
 `set_top` only records the module as top; it does not open a scope. All
-hardware and flow must live inside `@init`/`@flow` methods — a bare top-level
+hardware and flow must live inside `@init`/`@flow` methods. A bare top-level
 `reg(...)` outside any module has no scope to attach to and is an error.
 
 :::tip
 The one-shot helper `build_model(module)` does `set_top` + `gen_flow` +
-`build_flow` in one call — the usual way to finish a design. The full build
+`build_flow` in one call, the usual way to finish a design. The full build
 pipeline is the subject of the next page:
 [Building & Emitting](/userbook/modules/building-and-emitting/).
 :::

@@ -4,7 +4,7 @@
  * landing page's "Kathryn C++ book" button) can leave the highlighted entry
  * far below the fold of the sidebar pane. On load, find the current entry
  * ([aria-current="page"]) and scroll its nearest scrollable ancestor so the
- * entry sits roughly centered — but only when it is not already visible, so
+ * entry sits roughly centered, but only when it is not already visible, so
  * Starlight's own restored scroll position is left alone when it suffices.
  */
 (function () {
@@ -13,7 +13,7 @@
       var cur = document.querySelector('.sidebar-pane [aria-current="page"]');
       if (!cur) return;
       // find the ancestor that actually scrolls: overflow-y auto/scroll AND
-      // overflowing (an inner list can overflow without being scrollable —
+      // overflowing (an inner list can overflow without being scrollable:
       // assigning scrollTop there is a silent no-op)
       var scroller = cur.parentElement;
       while (scroller && scroller !== document.body) {

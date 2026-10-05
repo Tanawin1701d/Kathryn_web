@@ -1,10 +1,10 @@
 ---
 title: Expressions
-description: Building combinational logic with Python operators — expression trees, inclusive bit-slicing, and automatic integer-literal wrapping.
+description: Building combinational logic with Python operators, expression trees, inclusive bit-slicing, and automatic integer-literal wrapping.
 ---
 
 Combinational logic in Kathryn is built with ordinary Python operators.
-Applying an operator to signals does not compute a value — it constructs an
+Applying an operator to signals does not compute a value. It constructs an
 **expression component** in the hardware model and returns a handle to it:
 
 ```python
@@ -20,7 +20,7 @@ class alu(Module):
         e.hw_type               # -> "EXPR"
 ```
 
-Every intermediate result is an `expr` — a read-only signal handle. You can
+Every intermediate result is an `expr`, a read-only signal handle. You can
 slice it, feed it into further operators, or use it as an assignment source;
 you cannot assign *to* it. In the emitted Verilog each expression becomes a
 wire with a continuous assignment:
@@ -33,7 +33,7 @@ assign EXPR_startExpr_18 = SR_ST_start_ST_16 == VAL_upState_17;
 Internally each operator maps to a `LogicOp` variant in the Rust core; the
 Python operator table below is the full user-facing surface.
 
-Chaining operators builds a tree of `expr` components — for example
+Chaining operators builds a tree of `expr` components, for example
 `f = (a & b) >> 2`:
 
 ```mermaid
@@ -57,7 +57,7 @@ flowchart TB
 | `a / b` | **integer** division |
 | `a % b` | remainder |
 
-Note that `/` on signals is integer division — there is no fractional
+Note that `/` on signals is integer division. There is no fractional
 hardware type. Results wrap at the hardware width, exactly as the emitted
 Verilog does.
 
@@ -101,14 +101,14 @@ a.extend(16)     # widen a to 16 bits (zero-filled by default)
 `extend(width)` pads the signal up to `width` bits; in Verilog it emits a
 concatenation with a fill bit that defaults to `1'b0` (zero extension).
 
-## `==` builds hardware — two consequences
+## `==` builds hardware: two consequences
 
 Because `a == b` returns an `expr` (a comparator) instead of a Python bool:
 
 1. **Don't use signal equality in Python control flow.** `if a == b:` would
    test the truthiness of an expression handle, not compare values. Use
-   Kathryn's [conditional flow blocks](/userbook/flow/conditionals/) — e.g.
-   `with sif(a == b):` — where the comparator expression is exactly what you
+   Kathryn's [conditional flow blocks](/userbook/flow/conditionals/) (e.g.
+   `with sif(a == b):`), where the comparator expression is exactly what you
    want.
 2. **Signals are unhashable.** Since `==` no longer means Python equality,
    `SignalRef` disables hashing; you cannot use signals as `dict` keys or in
@@ -122,7 +122,7 @@ Verilog's `[hi:lo]`, not Python's half-open `[start:stop]`:
 ```python
 a = reg(16, "a")
 
-a[7, 0]      # bits 7..0 inclusive  (8 bits — like Verilog a[7:0])
+a[7, 0]      # bits 7..0 inclusive  (8 bits, like Verilog a[7:0])
 a[15, 8]     # the high byte
 a[3]         # single bit 3 (1 bit wide)
 
@@ -131,8 +131,8 @@ a[7:0]       # TypeError! Python colon slices are rejected
 
 Both endpoints are included: `a[8, 0]` is nine bits, covering bit 8 down to
 bit 0. Single-integer indexing selects one bit. The Python colon form
-`a[hi:lo]` is rejected with a `TypeError` telling you to use the comma form —
-this avoids any ambiguity between Verilog's inclusive convention and Python's
+`a[hi:lo]` is rejected with a `TypeError` telling you to use the comma form.
+This avoids any ambiguity between Verilog's inclusive convention and Python's
 exclusive one.
 
 A slice is itself a signal handle sharing the parent's storage, so it can be
@@ -150,7 +150,7 @@ b[7, 0] *= a[15, 8]                 # slices as assignment source/destination
 
 Plain Python ints can be used directly as operands and assignment sources. The
 int is automatically wrapped into a constant (`val`) **sized to the signal
-operand's width** — no manual `val(...)` needed:
+operand's width**, so no manual `val(...)` is needed:
 
 ```python
 a = reg(8, "a")
@@ -177,7 +177,7 @@ with seq():
     r |= 5           # emits a 12-bit constant: 12'h5
 ```
 
-### Negative literals — two's-complement wrap
+### Negative literals: two's-complement wrap
 
 A negative int wraps two's-complement at the target width:
 
@@ -187,7 +187,7 @@ with seq():
     r |= -1          # -> 8'hff
 ```
 
-### Wide literals — beyond 64 bits
+### Wide literals: beyond 64 bits
 
 Integer operands cross into the Rust core as arbitrary-precision values, so
 literals of any width work without ceremony:
@@ -203,7 +203,7 @@ constant (e.g. `256'h100...0abcdef`).
 
 ### At least one signal required
 
-An expression must involve at least one signal — `2 + 3` is just Python
+An expression must involve at least one signal. `2 + 3` is just Python
 integer arithmetic (it folds before Kathryn ever sees it), and the model
 rejects an expression whose operands are both constants with no signal.
 
@@ -221,9 +221,9 @@ If you want explicit control, slice the source yourself or use
 
 ## Where next
 
-- [Assignment](/userbook/core/assignment/) — moving expression results into
+- [Assignment](/userbook/core/assignment/): moving expression results into
   registers and wires.
-- [Conditionals](/userbook/flow/conditionals/) — using relational expressions
+- [Conditionals](/userbook/flow/conditionals/): using relational expressions
   to steer flow blocks.
-- [Signals](/userbook/core/signals/) — the components expressions are built
+- [Signals](/userbook/core/signals/): the components expressions are built
   from.

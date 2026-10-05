@@ -5,8 +5,8 @@ description: How a Kathryn design is a Module subclass, how flow() describes beh
 
 A Kathryn design is a **C++ `struct` or `class` that inherits from `Module`**.
 Each module supplies a constructor and overrides `void flow()`, which describes
-the module's control flow. Everything a module contains — registers, wires,
-child modules — is declared as a field with one of the `m…` macros, so the
+the module's control flow. Everything a module contains (registers, wires,
+child modules) is declared as a field with one of the `m…` macros, so the
 model is built simply by constructing the object.
 
 Here is the complete blink sample (`blinkSample.cpp`):
@@ -31,7 +31,7 @@ struct BlinkAB: public Module{
 };
 ```
 
-## `flow()` — describing behavior
+## `flow()`: describing behavior
 
 `flow()` is where the control flow lives. Its body is ordinary C++ that, when
 run, records Hybrid Design Blocks (HDBs) and Cycle-Considered Operations (CCOs)
@@ -45,9 +45,9 @@ hardware structure at build time.
 Fields inside a `Module` are declared with the component macros from
 `src/model/hwComponent/abstract/makeComponent.h`. The ones that build structure:
 
-- `mReg`, `mWire`, `mVal`, `mMem` — hardware
+- `mReg`, `mWire`, `mVal`, `mMem`: hardware
   resources, covered in [Hardware resources](/cppbook/core/hardware-resources/).
-- **`mMod(name, TypeName, ...)`** — instantiate a **child module**. The trailing
+- **`mMod(name, TypeName, ...)`**: instantiate a **child module**. The trailing
   arguments are forwarded to the child's constructor:
 
   ```cpp
@@ -61,7 +61,7 @@ Fields inside a `Module` are declared with the component macros from
 
 ## The elaboration lifecycle
 
-Building the model is **pure elaboration** — no simulation or code generation
+Building the model is **pure elaboration**. No simulation or code generation
 happens yet. From `blinkSample.cpp`, the driver is:
 
 ```cpp
@@ -99,13 +99,13 @@ flowchart TB
 :::note
 The entry-point names above (`startModelKathryn`, `startGenKathryn`,
 `resetKathryn`) are the real public functions declared in `src/kathryn.h`.
-There is no separate "elaborate" call — `startModelKathryn()` is the single
+There is no separate "elaborate" call. `startModelKathryn()` is the single
 model-build trigger.
 :::
 
 ## Where next
 
-- [Hardware resources](/cppbook/core/hardware-resources/) — what each `m…`
+- [Hardware resources](/cppbook/core/hardware-resources/): what each `m…`
   macro declares.
-- [Assignments and expressions](/cppbook/core/assignments-and-expressions/) —
+- [Assignments and expressions](/cppbook/core/assignments-and-expressions/):
   Edge Assignment (`<<=`) versus Level Assignment (`=`).

@@ -1,10 +1,10 @@
 ---
 title: Indexing
-description: The one unified Karray index — static ints, runtime binary addresses, and custom functions — plus mixed static/dynamic reads.
+description: The one unified Karray index (static ints, runtime binary addresses, and custom functions) plus mixed static/dynamic reads.
 ---
 
-Kathryn has **one** Karray index type, and every access — read, write, and
-karray-to-karray copy — uses it. Each `[]` hop selects **one** dimension, and
+Kathryn has **one** Karray index type, and every access (read, write, and
+karray-to-karray copy) uses it. Each `[]` hop selects **one** dimension, and
 every kind **collapses that dimension to a single element**: a selection always
 names exactly one element, and every dimension must be indexed.
 
@@ -12,14 +12,14 @@ names exactly one element, and every dimension must be indexed.
 | --- | --- | --- |
 | `d[3]` | static | picks one element of the dimension at build time |
 | `d[sig]` | dynamic | a runtime **binary-encoded** address |
-| `d[fn]` | custom fn | a user function; **splits by direction** — see below |
+| `d[fn]` | custom fn | a user function; **splits by direction**, see below |
 
 The custom-fn kind is the same syntax on both sides of an assignment, but it
 means different hardware depending on which side it lands on:
 
 ```mermaid
 flowchart TB
-    FN["d[fn] — a callable index"] --> Q{"which side of the statement?"}
+    FN["d[fn]: a callable index"] --> Q{"which side of the statement?"}
     Q -->|"write destination"| WE["fn(i) -> 1-bit enable<br/>called once per index<br/>write lands where the enable is high"]
     Q -->|"read / source"| RD["fn(a, b, level) -> pick-a<br/>called per 2:1 node<br/>the dim folds through a REDUCE tree"]
 ```
@@ -34,8 +34,8 @@ Every subscript names exactly one element. Both range forms raise a
 `TypeError` at the subscript itself:
 
 ```python
-self.rf[0:2]     # TypeError: use inclusive comma form ... — ranges are not supported
-self.rf[0, 1]    # TypeError: Karray ranges are not supported —
+self.rf[0:2]     # TypeError: use inclusive comma form ..., ranges are not supported
+self.rf[0, 1]    # TypeError: Karray ranges are not supported:
                  #            index exactly one element per dimension
 ```
 
@@ -48,12 +48,12 @@ statement is built. Over-indexing raises the same way.
 
 Plain `int` keys pin an element at build time. This is the form
 [Karray Basics](/userbook/karray/basics/) uses throughout, and it costs no
-hardware at all — the selection resolves straight to the backing components:
+hardware at all. The selection resolves straight to the backing components:
 
 ```python
 self.grid = Cell(HwComponentType.REG, (3, 4), "grid")
 
-self.grid[2][1].d          # element (2, 1)'s d field — a plain register
+self.grid[2][1].d          # element (2, 1)'s d field, a plain register
 self.grid[2][1] |= {"v": self.a, "d": self.b}
 ```
 
@@ -87,7 +87,7 @@ class worker(Module):
 
 The read result is an 8-bit combinational wire (the mux output), regardless of
 the array's backing. Every element's `data` is wired into the tree, and each
-layer switches on **one** bit of the address — the inverted bit picks the left
+layer switches on **one** bit of the address. The inverted bit picks the left
 child:
 
 ```verilog
@@ -104,7 +104,7 @@ end
 ```
 
 The mux wires are named `WIRE_KARRAY_<array>_D<dim>L<level>N<node>F<field>_DMUX_<id>`
-— dimension, tree level, node within the level, and field index — so a tree is
+(dimension, tree level, node within the level, and field index), so a tree is
 easy to follow in a waveform.
 
 Every element's field feeds a balanced 2:1 mux tree, one address bit per layer:
@@ -124,7 +124,7 @@ flowchart TB
 The selector must be **wide enough to address the dimension**. Indexing a
 4-element dimension with a 1-bit signal is a `ValueError` when the reference is
 resolved. A *sliced* signal (`sig[3, 0]`) is materialised into a real expression
-first, so no bits are silently dropped — but it is clearer to assign the slice
+first, so no bits are silently dropped, but it is clearer to assign the slice
 to a wire and index with the wire.
 :::
 
@@ -146,7 +146,7 @@ got = self.grid[2][self.sel].d      # row 2 static, column dynamic -> 4:1 mux
 
 The result is a single 6-bit wire selecting among `grid[2][0..3].d` only.
 
-A single statement may mix all three kinds, on both sides — the destination's
+A single statement may mix all three kinds, on both sides. The destination's
 runtime dimensions become write enables while the source's become mux and
 reduce trees:
 
@@ -166,21 +166,21 @@ takes the value and that the guarded neighbours keep theirs.
 A dynamic read resolves to *one field's* hardware:
 
 ```python
-self.rf[self.sel].data        # OK — a field of the selected element
+self.rf[self.sel].data        # OK: a field of the selected element
 self.rf[self.sel]             # not a readable value on its own
 ```
 
 Reading a whole element raises a `TypeError` ("read a specific field
 (`d[i][j].field`), not a whole Karray element"). The one place a whole element
 *is* a legal source is a karray-to-karray assignment, where the destination
-supplies the field names — see
+supplies the field names. See
 [Conversion & Resize](/userbook/karray/conversion-and-resize/).
 
-## Dynamic reads build hardware — do them in scope
+## Dynamic reads build hardware: do them in scope
 
 A dynamic read *materializes* mux hardware the moment the reference is
-resolved, so it must happen inside a module scope — an `@init` or `@flow`
-method — like any other hardware construction. Using the result as an
+resolved, so it must happen inside a module scope (an `@init` or `@flow`
+method), like any other hardware construction. Using the result as an
 assignment source inside a flow block (as in the examples above) is the
 normal pattern.
 

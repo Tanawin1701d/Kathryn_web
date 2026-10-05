@@ -4,7 +4,7 @@ description: Table collects Reg Slots into an indexed structure with search; mux
 ---
 
 A **Table** is a collection of [Reg Slots](/cppbook/aggregators/slots/) that all
-share one `SlotMeta` — the register-file / reservation-station / reorder-buffer
+share one `SlotMeta`. It is the register-file / reservation-station / reorder-buffer
 building block of the [Kride case study](/cppbook/kride/overview/). On
 top of a plain slot array it adds **indexed access** and two **abstracted search
 patterns**. This page also covers
@@ -23,7 +23,7 @@ Table _table(smROB, RRF_NUM);              // reorder buffer
 ### Indexed read and write
 
 Indexing a Table with a runtime signal selects a row; the returned agent then
-behaves like a slot. Both **binary** and **one-hot** indexing are supported —
+behaves like a slot. Both **binary** and **one-hot** indexing are supported:
 `operator[](Operable&)` indexes by binary value, `operator[](OH)` by one-hot:
 
 ```cpp
@@ -46,7 +46,7 @@ _table[idx] <<= dpValue;    //// sBranch, rdUse, rdIdx
 ```mermaid
 flowchart LR
     IDX["requiredIdx<br/>(binary or one-hot)"]
-    subgraph T["Table _table — one RegSlot per row"]
+    subgraph T["Table _table: one RegSlot per row"]
       ROW0["row 0"]
       ROW1["row 1"]
       ROWN["row N-1"]
@@ -77,10 +77,10 @@ _table.makeColResetEvent("busy");
 Two abstracted access patterns are available, both pure combinational
 logic and both optionally one-hot:
 
-- **Binary-search comparator tree** — `doReducBinIdx` (and its one-hot sibling
+- **Binary-search comparator tree**: `doReducBinIdx` (and its one-hot sibling
   `doReducOHIdx`) folds the rows pairwise through a user comparator, returning
   the selected row as a `WireSlot` and its index.
-- **Ordered match search** — `findMBO_BIDX` treats the table as a circular queue
+- **Ordered match search**: `findMBO_BIDX` treats the table as a circular queue
   (via a start pointer) and returns the newest or oldest row matching a
   predicate. The store buffer uses it to find the newest committed store to an
   address:
@@ -108,7 +108,7 @@ Operable& mux(Operable& sel, const std::vector<Operable*>& srcs);
 ```
 
 The vector form asserts that the source count is exactly `2^(width of sel)` and
-reduces the sources pairwise, one `sel` bit per tree level — the same
+reduces the sources pairwise, one `sel` bit per tree level, the same
 tournament shape the Table's comparator-tree reduction uses.
 
 ```mermaid
@@ -128,7 +128,7 @@ flowchart TB
 
 ## Where to next
 
-- [SlotMeta and Slots](/cppbook/aggregators/slots/) — the row layout and slot
+- [SlotMeta and Slots](/cppbook/aggregators/slots/): the row layout and slot
   copy semantics Tables are built from.
-- [The Kride case study](/cppbook/kride/overview/) — the ROB,
+- [The Kride case study](/cppbook/kride/overview/): the ROB,
   reservation stations, and store buffer that use these tables.

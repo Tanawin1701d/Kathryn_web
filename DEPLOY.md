@@ -2,7 +2,7 @@
 
 The site is fully static: `npm run build` produces a self-contained `dist/`
 directory with no server-side code. Any static host works. This guide covers
-the four most common options — pick one; nothing vendor-specific is committed
+the four most common options. Pick one; nothing vendor-specific is committed
 to the repository.
 
 ## Build
@@ -21,11 +21,11 @@ does not run under `npm run dev`):
 npm run preview
 ```
 
-## Option 1 — GitHub Pages
+## Option 1: GitHub Pages
 
 Best if the repo lives on GitHub anyway. Free.
 
-**Important — project pages need a base path.** If the site will be served at
+**Important: project pages need a base path.** If the site will be served at
 `https://<user>.github.io/<repo>/` (a *project* page, not a *user* page),
 uncomment and adjust these two lines in `astro.config.mjs` first:
 
@@ -71,7 +71,7 @@ jobs:
 Finally, in the repo settings → **Pages**, set the source to **GitHub Actions**.
 Every push to `main` deploys automatically.
 
-## Option 2 — Cloudflare Pages
+## Option 2: Cloudflare Pages
 
 Fast global CDN, free tier, nice `*.pages.dev` URLs.
 
@@ -83,13 +83,13 @@ Fast global CDN, free tier, nice `*.pages.dev` URLs.
 
 Every push deploys; pull requests get preview URLs.
 
-## Option 3 — Vercel
+## Option 3: Vercel
 
 1. Push the repo to GitHub.
 2. vercel.com → **New Project** → import the repo.
-3. Framework preset **Astro** is detected automatically — zero config.
+3. Framework preset **Astro** is detected automatically, with zero config.
 
-## Option 4 — Netlify
+## Option 4: Netlify
 
 1. Push the repo to GitHub.
 2. app.netlify.com → **Add new site** → **Import an existing project**.
@@ -97,7 +97,7 @@ Every push deploys; pull requests get preview URLs.
 
 ## Manual / self-hosted
 
-`dist/` is plain HTML/CSS/JS — copy it to any web server:
+`dist/` is plain HTML/CSS/JS. Copy it to any web server:
 
 ```sh
 npm run build

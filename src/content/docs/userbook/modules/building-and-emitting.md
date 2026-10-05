@@ -3,7 +3,7 @@ title: Building & Emitting
 description: The session arena, gen_flow / build_flow / build_model, and emitting Verilog.
 ---
 
-Everything you declare in Kathryn builds into one **model arena** — a
+Everything you declare in Kathryn builds into one **model arena**, a
 process-wide singleton owned by the Rust core. The Python session module wraps
 it with a small set of functions that take a design from "classes defined" to
 "Verilog on disk".
@@ -36,7 +36,7 @@ exactly these three steps, which you can also run individually:
 
 ### 1. `set_top(module)`
 
-Registers a constructed `Module` as the design's **top** — the root the build
+Registers a constructed `Module` as the design's **top**: the root the build
 DFS starts from. Call once, after constructing the top module, before
 `gen_flow`. (It only records the ident; it does not open a scope.)
 
@@ -53,12 +53,12 @@ the flow methods again (and duplicate their contents). Call it once per build.
 ### 3. `build_flow()`
 
 Runs the host build pass: starting from the top module, it builds the hardware
-behind every flow block across the whole module tree — state-machine
+behind every flow block across the whole module tree: state-machine
 schematics, update events, clock and master-reset wiring. Call once, after
 `gen_flow`.
 
 :::caution
-`build_flow` is **not re-runnable** — the top-level build asserts a fresh
+`build_flow` is **not re-runnable**. The top-level build asserts a fresh
 start. To build again, `reset()` and reconstruct the design. The same applies
 to `build_model`, which ends in `build_flow`.
 :::
@@ -77,7 +77,7 @@ The output directory must already exist.
 :::caution
 Emission is **destructive**: constructing the backend *moves* the arena into
 it, leaving the session arena empty. After `emit_verilog` you cannot inspect
-or re-emit the model — call `reset()` and rebuild to go again. Emit once, at
+or re-emit the model. Call `reset()` and rebuild to go again. Emit once, at
 the very end.
 :::
 

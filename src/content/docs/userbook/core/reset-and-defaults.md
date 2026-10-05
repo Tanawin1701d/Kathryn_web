@@ -6,13 +6,13 @@ description: Register reset values with reg.reset(), wire fallback values with w
 Two fallback mechanisms give signals a well-defined value when nothing else
 is writing them:
 
-- **`reg.reset(value)`** — a *clocked* reset value for a register, bound at
+- **`reg.reset(value)`**: a *clocked* reset value for a register, bound at
   the **maximum** write priority so it dominates every other write.
-- **`wire.default(value)`** — a *combinational* fallback for a wire, bound at
-  `DEFAULT_UE_PRI_FALLBACK` (1) — above the implicit zero every wire already
-  carries, below every real assignment.
+- **`wire.default(value)`**: a *combinational* fallback for a wire, bound at
+  `DEFAULT_UE_PRI_FALLBACK` (1). This is above the implicit zero every wire already
+  carries, and below every real assignment.
 
-Both accept either a signal or a plain Python int (of any width — the int is
+Both accept either a signal or a plain Python int (of any width; the int is
 wrapped into a constant sized to the destination), and both return the signal
 so they chain with declaration.
 
@@ -40,7 +40,7 @@ While `mrst` is asserted the register loads its reset value; registers with
 no `reset(...)` simply start uninitialized (`X` in simulation) until their
 first real write.
 
-`reset(...)` is only valid on a `reg` — calling it on anything else raises a
+`reset(...)` is only valid on a `reg`. Calling it on anything else raises a
 `TypeError`.
 
 ### Reset dominates user writes
@@ -67,10 +67,10 @@ emits (schematically):
 ```verilog
 always @(posedge clk) begin
     if (<step enable>) begin
-        REG_r <= WIRE_d;       // user write — emitted first (lower priority)
+        REG_r <= WIRE_d;       // user write: emitted first (lower priority)
     end
     if (mrst) begin
-        REG_r <= VAL_0;        // reset — emitted last (max priority, dominates)
+        REG_r <= VAL_0;        // reset: emitted last (max priority, dominates)
     end
 end
 ```
@@ -89,7 +89,7 @@ This ordering is one instance of the general
 
 ### Wide reset values
 
-Reset values are ordinary Python ints of any magnitude — they cross into the
+Reset values are ordinary Python ints of any magnitude. They cross into the
 Rust core as arbitrary-precision values, so no manual wrapping is needed
 beyond 64 bits:
 
@@ -104,7 +104,7 @@ Negative values wrap two's-complement at the register width, exactly like
 ## Wire defaults: `wire.default(value)`
 
 Every wire starts with an **implicit zero fallback**. `Wire::try_build_default`
-binds a zero constant at `DEFAULT_UE_PRI_MIN` (0) — the absolute floor — so a
+binds a zero constant at `DEFAULT_UE_PRI_MIN` (0), the absolute floor, so a
 wire that nothing drives on a given cycle reads 0 instead of `X`. You will see
 it in the emitted Verilog as the first line of the wire's `always @(*)` block:
 
@@ -124,8 +124,8 @@ self.w.default(self.src)     # w falls back to src when nothing drives it
 
 `default` gives a wire a combinational fallback: the wire takes this value
 whenever no real assignment drives it. It is bound at
-`DEFAULT_UE_PRI_FALLBACK` (1) — above the implicit zero, below the user
-priority (10) — so **any** actual `*=` assignment overrides it. The
+`DEFAULT_UE_PRI_FALLBACK` (1), above the implicit zero and below the user
+priority (10), so **any** actual `*=` assignment overrides it. The
 source can be a signal or a raw int (`self.w.default(5)` works and emits an
 8-bit `8'h5` constant for an 8-bit wire).
 
@@ -143,7 +143,7 @@ the default from a register (as the worked example below does).
 ## Worked example: tc15
 
 The repository test case `tc17_reset_default` exercises all of the above in
-one module — an 8-bit reset, a 72-bit reset (crossing the 64-bit boundary),
+one module: an 8-bit reset, a 72-bit reset (crossing the 64-bit boundary),
 and a wire default sourced from a reset register:
 
 ```python
@@ -180,7 +180,7 @@ def build(output_folder: str) -> None:
     emit_verilog(output_folder)
 ```
 
-Note there is no `@flow` method at all — resets and defaults alone are enough
+Note there is no `@flow` method at all. Resets and defaults alone are enough
 to give this module behavior. The emitted `top.v` (abbreviated):
 
 ```verilog
@@ -215,7 +215,7 @@ end
 What to notice:
 
 - Each `reset(int)` produced a **width-sized constant**: `8'h7` for the 8-bit
-  register, and the full 72-bit pattern `72'h810000000000abcdef` — bit 71,
+  register, and the full 72-bit pattern `72'h810000000000abcdef`, with bit 71,
   bit 64, and the low `0xABCDEF` all intact across the 64-bit boundary.
 - Each reset is a clocked write guarded by `mrst`, in its register's own
   always block.
@@ -229,9 +229,9 @@ In the repository, the accompanying cocotb testbench asserts `mrst`, checks
 
 ## Where next
 
-- [Write Priority](/userbook/priority/write-priority/) — the general
+- [Write Priority](/userbook/priority/write-priority/): the general
   mechanism behind "reset last, default first".
-- [Assignment](/userbook/core/assignment/) — the ordinary writes these
+- [Assignment](/userbook/core/assignment/): the ordinary writes these
   fallbacks interact with.
-- [Signals](/userbook/core/signals/) — declaring the registers and wires
+- [Signals](/userbook/core/signals/): declaring the registers and wires
   themselves.

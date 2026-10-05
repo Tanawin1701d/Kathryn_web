@@ -1,6 +1,6 @@
 ---
 title: "Quickstart: the blink sample"
-description: A line-by-line walkthrough of blinkSample.cpp — the smallest complete Kathryn design, its module, flow, and simulator, and how to build and run it.
+description: "A line-by-line walkthrough of blinkSample.cpp: the smallest complete Kathryn design, its module, flow, and simulator, and how to build and run it."
 ---
 
 `blinkSample.cpp` in the repository root is the smallest complete Kathryn
@@ -41,11 +41,11 @@ Each piece maps to a Kathryn abstraction:
 - **`cwhile(true)`** is a Hybrid Design Block (HDB): a loop whose condition is
   re-evaluated in hardware. Here the condition is constant `true`, so the body
   repeats forever.
-- **`seq{ ... }`** runs its sub-blocks **sequentially** — one after another in
+- **`seq{ ... }`** runs its sub-blocks **sequentially**, one after another in
   cycle order.
 - **`par{a <<= 1; b <<= 0;}`** runs its sub-elements **in parallel** in the
   same cycle, so `a` and `b` are updated together.
-- **`<<=`** is the **Edge Assignment** — a Cycle-Considered Operation (CCO)
+- **`<<=`** is the **Edge Assignment**: a Cycle-Considered Operation (CCO)
   that takes exactly one clock edge.
 - **`syWait(100)`** holds for 100 cycles before the flow advances.
 
@@ -80,11 +80,11 @@ struct BlinkAB_sim: public SimInterface{
 ```
 
 `SimInterface`'s constructor takes the limit cycle first, then the VCD file
-path and the profiler file path — so this simulator runs for 100 cycles,
+path and the profiler file path, so this simulator runs for 100 cycles,
 writes its waveform to `params["vcdFile"]`, and its ZEP profile to
 `params["profFile"]`.
 
-## `main()` — model, then simulate or generate
+## `main()`: model, then simulate or generate
 
 Unlike the main `Kathryn` executable (which dispatches on
 [`testType`](/cppbook/getting-started/build-and-run/)), `blinkSample.cpp`
@@ -125,7 +125,7 @@ Reading top to bottom:
 
 ## Build and run it
 
-`blinkSample.cpp` is **not** part of the default `Kathryn` executable — in
+`blinkSample.cpp` is **not** part of the default `Kathryn` executable. In
 `CMakeLists.txt` it is listed commented-out in `add_executable`. The
 repository's `Readme.md` gives the blink recipe:
 
@@ -145,7 +145,7 @@ make -j
 The `Readme.md` recipe replaces `main.cpp` with `blinkSample.cpp` in the
 executable, so the tool built this way runs the blink `main()` above rather
 than the `testType` dispatch. Set the two output paths in `params/blinkParams`
-(`vcdFile` and `profFile`) before running — both keys are placeholders in the
+(`vcdFile` and `profFile`) before running. Both keys are placeholders in the
 sample.
 :::
 
@@ -159,7 +159,7 @@ profFile = <your profiler file path>/
 
 ## Where next
 
-- [Modules and flow](/cppbook/core/modules-and-flow/) — how `Module`,
+- [Modules and flow](/cppbook/core/modules-and-flow/): how `Module`,
   `flow()`, and the HDBs (`seq`, `par`, `cwhile`) fit together in depth.
-- [HDB overview](/cppbook/flow/hdb-overview/) — the full catalogue of Hybrid
+- [HDB overview](/cppbook/flow/hdb-overview/): the full catalogue of Hybrid
   Design Blocks the blink sample only samples from.

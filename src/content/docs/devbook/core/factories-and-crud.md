@@ -4,12 +4,12 @@ description: The make_*/mk_* factory split, per-category arena_impl files, and t
 ---
 
 All object construction and access in Kathryn2 goes through methods on
-`ModelArena`. Those methods are split across many files — one
-`arena_factory_*.rs` / `arena_impl_*.rs` pair per object category — each
+`ModelArena`. Those methods are split across many files (one
+`arena_factory_*.rs` / `arena_impl_*.rs` pair per object category), each
 contributing its own `impl ModelArena` block next to the types it manages.
 This page maps that surface and the conventions it follows.
 
-## `make_*` vs `mk_*` — the factory split
+## `make_*` vs `mk_*`: the factory split
 
 Every factory file opens with the same two-line contract
 (e.g. `src/model/hw_component/arena_factory_hwc.rs`):
@@ -19,7 +19,7 @@ Every factory file opens with the same two-line contract
 // mk_*   → is_user_com = true  (user-defined)
 ```
 
-- **`make_*`** creates *system/internal* objects — routing wires, trigger
+- **`make_*`** creates *system/internal* objects: routing wires, trigger
   expressions, flow-node scaffolding. Most take `is_user_com` explicitly:
 
   ```rust
@@ -30,7 +30,7 @@ Every factory file opens with the same two-line contract
   ```
 
 - **`mk_*`** is the *user-declared* shorthand (`is_user_com = true`). The
-  Python binding layer wraps exactly this path — host `make_x` becomes Python
+  Python binding layer wraps exactly this path. Host `make_x` becomes Python
   `mk_x`, because Python is always the user surface.
 
 The distinction matters downstream: `Module` keeps user HCPs and internal
@@ -42,7 +42,7 @@ Verilog emitter and debug tooling treat them differently.
 HCP factories do more than insert. `stamp_hw_to_parent_module`
 (`src/model/hw_component/arena_factory_hwc.rs`) stamps the owning module onto
 the ident, writes the ident back into the stored object, and registers the
-component with the module on top of the trace stack — routing by the current
+component with the module on top of the trace stack, routing by the current
 [build stage](/devbook/architecture/overview/):
 
 ```rust
@@ -111,11 +111,11 @@ module scopes is the caller's job (the Python layer does it in
 | `src/model/module/arena_factory_module.rs` | modules: `mk_module` |
 | `src/model/complex_hardware/arena_factory_ccp.rs` | complex components (Arb, Karray, DynCounter) |
 
-## The post-insert ident read — a critical rule
+## The post-insert ident read: a critical rule
 
 Factory and `add_*` methods must read the ident **back from the arena after
 insertion**, because `ArenaGroup::insert` stamps the `arena_handle` into the
-stored object — not into any copy made beforehand:
+stored object, not into any copy made beforehand:
 
 ```rust
 // src/model/arena_impl.rs
@@ -128,7 +128,7 @@ pub fn add_module(&mut self, m: Module) -> ModuleIdent {
 An ident copied *before* `insert` carries the default (sentinel) handle and
 will panic on first use. If you find that shape anywhere, treat it as a bug.
 
-## arena_impl files — per-category CRUD
+## arena_impl files: per-category CRUD
 
 CRUD is split the same way as the factories:
 
@@ -140,17 +140,17 @@ CRUD is split the same way as the factories:
 | `src/model/nodes/arena_impl_node.rs` | flow nodes + `dispatch_ncp!` |
 | `src/model/flow_block/arena_impl_flow_block.rs` | flow-block primitive CRUD + the ONE polymorphic match; a second `impl ModelArena` block holds the higher-level, zero-match operations |
 | `src/model/complex_hardware/arena_impl_ccp.rs` (+ `arb/arena_impl_ccp_arp.rs`, `karray/arena_impl_ccp_karray.rs`, `dyn_counter/arena_impl_ccp_dyn_counter.rs`) | complex-hardware CRUD and higher-level ops |
-| `src/model/arena_impl_comb.rs` | the combinational primitives (`gen_mux`, `gen_rotate_left`, `gen_any_of`, `gen_sum_cnt`) — see [Combinational Primitives](/devbook/model/combinational/) |
+| `src/model/arena_impl_comb.rs` | the combinational primitives (`gen_mux`, `gen_rotate_left`, `gen_any_of`, `gen_sum_cnt`). See [Combinational Primitives](/devbook/model/combinational/) |
 
 ### The three-method public surface
 
 For each arena-stored type, the public CRUD surface is **only**:
 
-- `add_<thing>(&mut self, T) -> <Thing>Ident` — insert, return the
+- `add_<thing>(&mut self, T) -> <Thing>Ident`: insert, return the
   handle-stamped ident;
-- `take_<thing>(&mut self, ident) -> T` — move the value out (the slot stays
+- `take_<thing>(&mut self, ident) -> T`: move the value out (the slot stays
   reserved; `T: Default` required);
-- `replace_back_<thing>(&mut self, T)` — put it back (the handle is read off
+- `replace_back_<thing>(&mut self, T)`: put it back (the handle is read off
   the value's own `IdentBase`).
 
 ```mermaid
@@ -169,7 +169,7 @@ pub fn take_reg(&mut self, h: HcpIdent) -> Reg { self.regs.take(*h.get_arena_han
 pub fn replace_back_reg(&mut self, v: Reg)     { let h = *v.get_arena_handle(); self.regs.replace_back(h, v) }
 ```
 
-### No typed `get` / `get_mut` — deliberately
+### No typed `get` / `get_mut`, deliberately
 
 **Do not add `get_<thing>(&self) -> &T` or
 `get_<thing>_mut(&mut self) -> &mut T` methods on `ModelArena`.** They were
@@ -183,7 +183,7 @@ arena.replace_back_expression(expr_i, expr);
 
 Two reasons:
 
-1. take/replace_back leaves `&mut ModelArena` free for the inner call — a
+1. take/replace_back leaves `&mut ModelArena` free for the inner call. A
    typed `get_mut` would pin the arena borrow for the whole edit (see
    [Memory Model](/devbook/core/memory-model/));
 2. it forces one uniform access pattern across every object type.
@@ -191,7 +191,7 @@ Two reasons:
 There are exactly two narrow carve-outs:
 
 - **Internal post-insert ident reads** inside `add_*`/`make_*`/`mk_*` factory
-  bodies (e.g. `self.regs.get(h).get_ident()`) — pure bookkeeping, not a
+  bodies (e.g. `self.regs.get(h).get_ident()`): pure bookkeeping, not a
   public reading API.
 - **`pub(crate)` read-only accessors** needed by `src/backends/` to read an
   ident without taking ownership. The current example is
@@ -199,7 +199,7 @@ There are exactly two narrow carve-outs:
   `src/model/arena_impl.rs`. Keep these `pub(crate)`, read-only, and few.
 
 Polymorphic accessors that return `&dyn Trait` (such as `get_hcp_assign`)
-are a separate, sanctioned exception — they are the subject of the
+are a separate, sanctioned exception. They are the subject of the
 [Dispatch](/devbook/core/dispatch/) chapter.
 
 ## Higher-level operations compose the primitives
@@ -217,13 +217,13 @@ pub fn add_node_to_flow_block(&mut self, block_ident: FlowBlockIdent, node: NcpI
 ```
 
 This is the pattern to copy when adding new operations: take, mutate (with
-the arena freely usable), replace back — zero `match`, zero direct field
+the arena freely usable), replace back. Zero `match`, zero direct field
 access.
 
 :::note
 The contributor guide (`CLAUDE.md` in the Kathryn2 repo) describes a
 `mk_top_module` factory and a `stage` parameter on `mk_module`; the current
-code has neither — `mk_module(name)` is the only module factory, and top
+code has neither: `mk_module(name)` is the only module factory, and top
 registration goes through `set_top_module`. When the guide and the code
 disagree, the code wins; this page documents the code.
 :::

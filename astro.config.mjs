@@ -4,7 +4,7 @@ import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 
 // ---------------------------------------------------------------------------
-// Community / project links. These are the ONLY place the URLs live — the
+// Community / project links. These are the ONLY place the URLs live. The
 // header social icons and landing-page CTAs read from here. This site IS
 // kathryn-tools.org, so `cppBook` points at the internal "Kathryn C++" book
 // (the legacy C++ implementation) rather than an external site.
@@ -46,7 +46,7 @@ export default defineConfig({
           lineColor: '#854f0b',
           // MUST be an explicit stack, never 'inherit': diagrams render inside
           // a <pre class="mermaid">, so 'inherit' resolves to the monospace
-          // code font — but mermaid MEASURES labels with its default sans
+          // code font, but mermaid MEASURES labels with its default sans
           // font, so every node box comes out too small and text overflows.
           // Keep this in sync with the pre.mermaid rule in custom.css.
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
@@ -225,13 +225,13 @@ export default defineConfig({
           ],
         },
         {
-          // The original C++ Kathryn — the implementation evaluated in the
+          // The original C++ Kathryn, the implementation evaluated in the
           // Kathryn paper. Kept as its own book alongside the Rust+Python rewrite.
           label: 'Kathryn C++',
           collapsed: true,
           items: [
             {
-              // Everything a user of the C++ framework needs — the original
+              // Everything a user of the C++ framework needs: the original
               // 28-page book, unchanged slugs.
               label: 'User Guide',
               items: [

@@ -7,10 +7,10 @@ A handshaked pipeline stalls naturally: if a stage does not hand off, everything
 upstream of it stops receiving grants and freezes in place. That gives you two
 practical ways to stall a Kathryn pipeline on purpose:
 
-1. **Stall inside a stage** — put a wait (or any multi-cycle work) between the
+1. **Stall inside a stage**: put a wait (or any multi-cycle work) between the
    stage's `pip` and its `zync`. The hand-off is delayed, and back-pressure does
    the rest.
-2. **Stall at a boundary** — assert an arbiter's *hold* input
+2. **Stall at a boundary**: assert an arbiter's *hold* input
    (`PipCon.set_hold(...)`, or the `stall()` convenience). All grants on that
    boundary freeze while the hold is high.
 
@@ -29,12 +29,12 @@ five extra cycles and then resumes.
 self.v  = val(8, 1, "v")
 self.v2 = val(8, 6, "v2")
 
-# stage 1 — free-running counter
+# stage 1: free-running counter
 with pip(self.pip_cons[0], auto_req=True):
     with zync(self.pip_cons[1]):
         self.a |= self.a + self.v
 
-# stage 2 — conditional one-shot stall before the hand-off
+# stage 2: conditional one-shot stall before the hand-off
 with pip(self.pip_cons[1]):
     with seq():
         with cif((self.a + self.v) == self.v2):
@@ -63,7 +63,7 @@ observable trace (asserted cycle-accurately by the test bench):
 | release | 7 | 6 | 5 | whole pipe steps together |
 | next | 8 | 7 | 6 | back to +1 per cycle |
 
-Stage 1 is never told to stop — it simply stops receiving grants on `arb1`
+Stage 1 is never told to stop. It simply stops receiving grants on `arb1`
 because stage 2 is busy waiting. That is back-pressure working as designed.
 
 ```mermaid
@@ -90,12 +90,12 @@ once, five cycles in:
 
 with seq():
     sywait(5)
-    self.pip_cons[1].stall()      # drive arb1's hold — active while this step is
+    self.pip_cons[1].stall()      # drive arb1's hold, active while this step is
 ```
 
 `Arb.stall()` creates a fresh 1-bit wire, drives it to constant 1, and binds it
 as the arbiter's hold gate (`set_hold`). Because the drive lives inside a `seq`
-step, it is only active while that step is — after the 5-cycle wait the hold is
+step, it is only active while that step is. After the 5-cycle wait the hold is
 asserted for a single cycle, punching exactly one bubble into the flow.
 
 ```mermaid
@@ -105,7 +105,7 @@ sequenceDiagram
     participant P as "stages 1 and 2"
     C->>A1: sywait(5), then stall() drives hold
     Note over A1: hold high for one cycle
-    Note over P: a, b freeze — one bubble
+    Note over P: a, b freeze for one bubble
     A1-->>P: hold drops, grants resume
     Note over P: back to full throughput, no data lost
 ```
@@ -119,21 +119,21 @@ sequenceDiagram
 | release | 6 | 5 | 4 | grants resume |
 | next | 7 | 6 | 5 | steady +1 per cycle again |
 
-Every cycle-to-cycle step of `a` is either +1 (free run) or 0 (the hold) — the
+Every cycle-to-cycle step of `a` is either +1 (free run) or 0 (the hold). The
 counter never jumps or rewinds, and after the bubble the pipeline is back to
 full throughput with no data lost.
 
 :::tip
 `stall()` is a convenience for a *constant* hold placed in flow context. For a
 condition-driven hold, bind your own signal once with
-`pip_con.set_hold(my_condition)` — the grants freeze whenever the signal is
+`pip_con.set_hold(my_condition)`. The grants freeze whenever the signal is
 high and thaw when it drops. See [Arbiters](/userbook/pipelines/arbiters/).
 :::
 
 ## Hold vs. reset
 
 A hold **freezes** grants: in-flight requests stay pending and continue as soon
-as the hold drops — nothing is lost. An arbiter *reset* (`flush()` /
+as the hold drops, so nothing is lost. An arbiter *reset* (`flush()` /
 `set_reset`) **clears** grants, which discards the in-flight handshake and can
 deadlock the chain if you don't re-launch it. That failure mode and its cure
 are covered in [Flush & Hazards](/userbook/pipelines/flush-and-hazards/).

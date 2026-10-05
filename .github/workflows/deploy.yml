@@ -1,8 +1,8 @@
 # Build the site and deploy it to Cloudflare Pages (project: kathryn-web,
 # served at https://kathryn-tools.org) on every push to master.
 #
-# Requires ONE repository secret: CLOUDFLARE_API_TOKEN — a Cloudflare API
-# token created from the "Cloudflare Pages — Edit" template
+# Requires ONE repository secret: CLOUDFLARE_API_TOKEN, a Cloudflare API
+# token created from the "Cloudflare Pages - Edit" template
 # (dash.cloudflare.com → My Profile → API Tokens). The account ID below is
 # not a secret.
 name: Deploy to Cloudflare Pages

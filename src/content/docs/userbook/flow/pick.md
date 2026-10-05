@@ -3,7 +3,7 @@ title: Pick
 description: Gated selection with pick, pif, and pidef.
 ---
 
-`pick` is a multi-way gated selection that — unlike a `cif`/`cselif` chain —
+`pick` is a multi-way gated selection that, unlike a `cif`/`cselif` chain,
 does **not** chain its branches. Every `pif` whose raw condition is high runs;
 keeping the conditions mutually exclusive is your responsibility. The optional
 `pidef` default runs only when *no* `pif` matched.
@@ -11,12 +11,12 @@ keeping the conditions mutually exclusive is your responsibility. The optional
 | Block | Role |
 | ----- | ---- |
 | `pick()` | container; holds only `pif`/`pidef` branches |
-| `pif(cond)` | branch, gated on its **raw** condition — no "and not the previous ones" |
+| `pif(cond)` | branch, gated on its **raw** condition, no "and not the previous ones" |
 | `pidef()` | optional default; fires when every `pif` condition is low (at most one per `pick`) |
 
 ## Example
 
-Adapted from `tc12_pick` — a three-way select into a shared register:
+Adapted from `tc12_pick`: a three-way select into a shared register:
 
 ```python
 class tc12_pick(Module):
@@ -62,7 +62,7 @@ assign EXPR_pick_not_1 = ~WIRE_sel1;
 assign EXPR_node_logic_expr = EXPR_pick_not_0 & EXPR_pick_not_1;  // pidef gate
 ```
 
-Each `pif` is gated on its raw condition — no chaining — and `pidef` fires only
+Each `pif` is gated on its raw condition (no chaining), and `pidef` fires only
 when every `pif` is low:
 
 ```mermaid
@@ -95,7 +95,7 @@ with pick():
             r |= a + b
 ```
 
-Conditions are ordinary 1-bit `SignalRef`s — input wires, comparisons like
+Conditions are ordinary 1-bit `SignalRef`s: input wires, comparisons like
 `a < b`, or bit-slices.
 
 ## Rules and pitfalls
@@ -105,14 +105,14 @@ Conditions are ordinary 1-bit `SignalRef`s — input wires, comparisons like
 `pick` gates each `pif` on its **raw** condition. If two conditions are high
 in the same cycle, *both* branches run. When they write the same register,
 the winner is decided by [write priority](/userbook/priority/write-priority/),
-not by branch order — so overlapping conditions are almost always a bug.
+not by branch order, so overlapping conditions are almost always a bug.
 If you want priority-ordered arms, use a `zif`/`zelif` chain or a
 `cif`/`cselif` chain instead ([Conditionals](/userbook/flow/conditionals/)).
 
 ### At most one default
 
 A `pick` may contain at most one `pidef`. A second one is rejected when the
-model is built (`build_flow` raises — covered by
+model is built (`build_flow` raises; this is covered by
 `test_pick_rejects_two_defaults`):
 
 ```python
@@ -121,7 +121,7 @@ with pick():
         r |= a
     with pidef():
         r |= b
-    with pidef():        # error: second default — build_flow fails
+    with pidef():        # error: second default, build_flow fails
         r |= a
 ```
 
@@ -133,7 +133,7 @@ build time to remind you.
 
 :::caution
 If the branches take different numbers of cycles, whatever follows the `pick`
-in an enclosing `seq` resumes as soon as the *taken* branch finishes — there is
+in an enclosing `seq` resumes as soon as the *taken* branch finishes. There is
 no built-in join across branches. Keep branch conditions mutually exclusive,
 and keep branch lengths in mind when sequencing after a `pick`.
 :::

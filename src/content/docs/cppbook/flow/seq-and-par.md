@@ -7,10 +7,10 @@ description: Sequential and parallel composition, parMan, and the Synchronize No
 They differ only in *when* their contents run: `seq` runs its CCOs and sub-HDBs
 one after another; `par` runs them all at once.
 
-## `seq` — sequential composition
+## `seq`: sequential composition
 
 Inside a `seq` block, every [CCO](/cppbook/core/assignments-and-expressions/)
-and nested HDB executes sequentially — the second statement's State Node
+and nested HDB executes sequentially. The second statement's State Node
 depends on the first's completion, and so on down the block. This is the
 default reading order you expect from top-to-bottom code, made cycle-accurate.
 
@@ -28,7 +28,7 @@ seq{ /// all sub element run [seq]uentialy
 Here `a <<= i` completes, then the `par` block runs, and only when the `par`
 finishes does `d <<= c + d` fire.
 
-## `par` — parallel composition
+## `par`: parallel composition
 
 Inside `par`, all sub-blocks launch on the same cycle and run concurrently.
 Each of the two `cdowhile` loops above advances its own registers in lockstep,
@@ -47,8 +47,8 @@ flowchart TD
 
 When a `par`'s sub-blocks all have a statically known cycle count, the block
 knows in advance when they all finish. But when a sub-block's cycle usage
-**cannot be statically determined** — for example a data-dependent loop like the
-`cdowhile` above — `par` inserts a [Synchronize Node](/cppbook/reference/nodes/).
+**cannot be statically determined** (for example a data-dependent loop like the
+`cdowhile` above), `par` inserts a [Synchronize Node](/cppbook/reference/nodes/).
 The Synchronize Node adds auxiliary hardware that tracks each sub-block's
 completion and joins them without spending extra cycles, so the `par` exits in
 the exact cycle its slowest branch finishes.
@@ -60,11 +60,11 @@ The default `par` builds this join automatically:
 #define parMan for(auto kathrynBlock = new FlowBlockParNoSync(); kathrynBlock->doPrePostFunction(); kathrynBlock->step())
 ```
 
-## `parMan` — parallel without a synchronizer
+## `parMan`: parallel without a synchronizer
 
 `parMan` (`FlowBlockParNoSync`) launches its sub-blocks in parallel exactly like
 `par`, but does **not** build a Synchronize Node. Use it when you will manage
-completion yourself — for instance when the surrounding structure already
+completion yourself, for instance when the surrounding structure already
 provides the join, or when the branches are known to finish together and the
 automatic synchronizer would be redundant hardware.
 

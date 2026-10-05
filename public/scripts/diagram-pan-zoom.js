@@ -68,7 +68,7 @@
   }
 
   // A theme toggle makes astro-mermaid rebuild the pre's contents, wiping the
-  // buttons — so this is called from every scan, not just from attach().
+  // buttons, so this is called from every scan, not just from attach().
   function ensureControls(pre) {
     if (pre.querySelector('.kat-diagram-controls')) return;
     var box = document.createElement('div');
@@ -137,7 +137,7 @@
     for (var i = 0; i < pres.length; i++) {
       var pre = pres[i];
       // CRITICAL: astro-mermaid snapshots the pre's TEXT as the diagram
-      // source on its first render — touching the pre before that corrupts
+      // source on its first render. Touching the pre before that corrupts
       // the diagram code. Only handle pres it has fully rendered.
       if (!pre.hasAttribute('data-processed') || !pre.querySelector('svg')) continue;
       attach(pre);

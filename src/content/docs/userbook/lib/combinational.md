@@ -1,10 +1,10 @@
 ---
 title: Combinational Helpers
-description: mux, any_of, sum_cnt, and rotate_left — small combinational combinators built on the public DSL.
+description: mux, any_of, sum_cnt, and rotate_left, small combinational combinators built on the public DSL.
 ---
 
 `kathryn.combinational` is a handful of combinational combinators built
-**purely on the public DSL** — a select, an OR reduce, a population count, and
+**purely on the public DSL**: a select, an OR reduce, a population count, and
 a rotation. Nothing in it adds a node type to the Rust core: each is a small
 assembly of what signals, expressions and zero-cycle blocks already provide,
 kept in one place so every caller writes the same one. All four are re-exported
@@ -18,7 +18,7 @@ from kathryn import mux, any_of, sum_cnt, rotate_left
 Earlier versions shipped a `kathryn.lib` package with `zext`/`sext`, `cat`,
 `replicate`, `or_reduce`/`and_reduce`, `Bundle` and `Decoupled`. It has been
 removed along with its two test cases. `mux` and the reductions live on here;
-for the others, use the primitives directly — `sig.extend(width)` for zero
+for the others, use the primitives directly: `sig.extend(width)` for zero
 extension ([Expressions](/userbook/core/expressions/)), sliced assignment for
 concatenation ([Assignment](/userbook/core/assignment/)), and `KBundle`
 records for grouped fields ([Element Records](/userbook/karray/records/)).
@@ -48,7 +48,7 @@ self.next_pc *= mux(taken, target, self.pc + 4)
 `mux` **declares hardware**: it creates a wire, then drives it from a
 `zif`/`zelse` pair. That has two consequences worth internalising:
 
-- It must be called inside an **open flow scope** — a `@flow` method. Calling
+- It must be called inside an **open flow scope**, which means a `@flow` method. Calling
   it in `@init` puts the wire in the module but leaves the branches with
   nowhere to attach.
 - It is a *statement that yields a value*, not a pure expression.
@@ -75,7 +75,7 @@ tested priority-mux path and emits a plain `if/else`.
 
 ## `any_of(terms, name=None)`
 
-True when any of `terms` is — a **balanced** OR tree over 1-bit signals.
+True when any of `terms` is. It is a **balanced** OR tree over 1-bit signals.
 
 ```python
 self.over_use *= any_of([(free == 0).land(r) for r in self.req_port])
@@ -101,7 +101,7 @@ flowchart TB
 
 ## `sum_cnt(bits, width=None, name=None)`
 
-How many of `bits` are set — a **balanced adder tree**.
+How many of `bits` are set, using a **balanced adder tree**.
 
 ```python
 freed = sum_cnt([e.valid for e in commit_entries])
@@ -109,8 +109,8 @@ freed = sum_cnt([e.valid for e in commit_entries])
 
 Also a pure expression. The default result width is derived to be exactly wide
 enough for the largest sum the inputs can make, so it can never overflow: for
-1-bit inputs that is `len(bits).bit_length()` — four bits count 0..4 in three
-bits — and the same formula stays correct for wider inputs. Every term is
+1-bit inputs that is `len(bits).bit_length()` (four bits count 0..4 in three
+bits), and the same formula stays correct for wider inputs. Every term is
 extended to the result width first, so no intermediate add truncates.
 
 Unlike `any_of`, an empty list is a `ValueError`: a sum over nothing has
@@ -145,8 +145,8 @@ this helper themselves.
 
 ## Where next
 
-- [Expressions](/userbook/core/expressions/) — the operators and `extend`
+- [Expressions](/userbook/core/expressions/): the operators and `extend`
   these combinators are built from.
-- [Conditionals](/userbook/flow/conditionals/) — the `zif`/`zelse` pair `mux`
+- [Conditionals](/userbook/flow/conditionals/): the `zif`/`zelse` pair `mux`
   emits.
-- [Counter](/userbook/lib/counter/) — the accumulating counter CCP.
+- [Counter](/userbook/lib/counter/): the accumulating counter CCP.

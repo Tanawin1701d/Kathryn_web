@@ -39,16 +39,16 @@ Two conventions to note:
   passes like routing can iterate any type with one index lookup.
 - **User vs internal.** `user_hws` holds what the user declared (`mk_*`
   factories); `internal_hws` holds what the build flow synthesised (state
-  registers, trigger expressions, routed IoWires — `make_*` factories). Every
+  registers, trigger expressions, routed IoWires; `make_*` factories). Every
   whole-module pass iterates both chains.
 
 The module also carries the dependency plumbing used by the backend
 (`gather_dep_hcps`, `remap_dep_hcps`, `gather_io_marked_hcps`,
-`sort_update_event_pool`) — each takes `&mut ModelArena` and requires the
+`sort_update_event_pool`). Each takes `&mut ModelArena` and requires the
 module itself to be taken out of the arena first, per the
 [take/replace_back rule](/devbook/core/factories-and-crud/).
 
-## ModuleIdent — hierarchy in the handle
+## ModuleIdent: hierarchy in the handle
 
 `ModuleIdent` (`src/model/module/module_ident.rs`) extends the standard
 `IdentBase` with two hierarchy fields:
@@ -64,7 +64,7 @@ pub struct ModuleIdent {
 ```
 
 `ArenaHandle::default()` carries `generation = u32::MAX`, which can never
-match a live slot — so "no parent" is a safe sentinel that panics loudly if
+match a live slot, so "no parent" is a safe sentinel that panics loudly if
 dereferenced (the backend's `get_parent_module_ident` asserts against it
 explicitly).
 
@@ -123,17 +123,17 @@ pub enum ModuleInitStage {
 Stack manipulation lives in `src/model/arena_impl.rs`
 (`push_module_trace_stack`, `pop_module_trace_stack`,
 `peek_module_trace_stack`, `try_peek_module_trace_stack`). Pushing is always
-explicit — whoever opens a module scope is responsible for popping it.
+explicit: whoever opens a module scope is responsible for popping it.
 
 How each stage behaves:
 
-- **CompInit** — component declaration. A factory such as `mk_reg` registers
+- **CompInit**: component declaration. A factory such as `mk_reg` registers
   the new ident directly into the top-of-stack module's `user_hws`. The
   backend's IO helpers reuse this stage too: `build_io_wire`
   (`src/backends/common/io_op.rs`) pushes the target module at `CompInit`,
-  makes the IoWire, and pops — so routed wires land in the right module even
+  makes the IoWire, and pops, so routed wires land in the right module even
   though routing runs long after construction.
-- **FlowBlockInit** — flow-block assembly. `finalize_flow_block`
+- **FlowBlockInit**: flow-block assembly. `finalize_flow_block`
   (`src/model/arena_impl.rs`) asserts this stage when attaching a finished
   top-level block to the module:
 
@@ -142,7 +142,7 @@ How each stage behaves:
   assert_eq!(stage, ModuleInitStage::FlowBlockInit, ...);
   ```
 
-- **FlowBlockBuild** — the hardware build pass. The module being built is
+- **FlowBlockBuild**: the hardware build pass. The module being built is
   *taken out of the arena* while its blocks build, so newly created HCPs cannot
   be registered on it directly. They are appended to
   `ModelArena.hcp_pending_buffer: Vec<(HcpIdent, bool)>` instead (the bool is
@@ -198,7 +198,7 @@ From the module system's perspective the full lifecycle of one module is:
 
    - forwards `clk` / `mrst` into each top flow block's `ext_signals` and
      calls `build_flow_block`;
-   - joins the result by policy — `BasicNodeFlow` blocks are collapsed to one
+   - joins the result by policy: `BasicNodeFlow` blocks are collapsed to one
      AsmNode and dry-assigned, `SubFlow` blocks expose a `NodeWrap` whose
      entrances are wired to the start node;
    - dry-assigns bare `basic_nodes_i` and builds registered CCPs;
@@ -206,7 +206,7 @@ From the module system's perspective the full lifecycle of one module is:
    - builds reg reset events and wire default events
      (`build_reset_and_default_events`) now that the module clock is known;
    - recurses into `user_sub_modules` via `build_flow_as_sub_module`,
-     forwarding the *same* `start_node_i`, `clk_i`, and `mreset_i` — sub-modules
+     forwarding the *same* `start_node_i`, `clk_i`, and `mreset_i`. Sub-modules
      do not own their own clock or start node.
 
 ## Nesting and the Python lifecycle
@@ -216,14 +216,14 @@ Sub-module nesting is two separate acts, and both are required:
 - `mk_module` stamps the parent handle onto the child's ident (hierarchy for
   routing/depth), but
 - only `Module::add_user_sub_module(child_i)` puts the child into the parent's
-  `user_sub_modules` list — which is what `build_flow_base` and
+  `user_sub_modules` list, which is what `build_flow_base` and
   `DfsModuleIter` actually traverse.
 
 The Python connector (`src/applications/py/model/module/arena_impl_module_py.rs`)
 exposes the stack as `track_module_at_com_init` / `track_module_at_flow_init`
 and their `untrack_*` counterparts; whoever opens a scope **must** also call
 `add_user_sub_module` for a child, otherwise the build DFS silently never
-descends into the sub-module — a known host-side gotcha.
+descends into the sub-module. This is a known host-side gotcha.
 
 The pure-Python `Module` class drives both stages itself: `__init__` runs every
 `@init` method eagerly inside a `track_module_at_com_init` /
@@ -231,7 +231,7 @@ The pure-Python `Module` class drives both stages itself: `__init__` runs every
 process-wide pool. One top-level `gen_flow()` then re-opens each module with
 `track_module_at_flow_init`, runs its flow methods, and calls
 `finalize_flow_procedure`. So the CompInit / FlowBlockInit split **is** used by
-the Python layer — what remains unported is the C++-era *controller* that used
+the Python layer. What remains unported is the C++-era *controller* that used
 to orchestrate the stages (see
 [Python Layer](/devbook/bindings/python-layer/)).
 

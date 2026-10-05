@@ -1,6 +1,6 @@
 ---
 title: "The Verilog generator"
-description: The three-pass genController, hierarchical AIP_/AOP_/ABD_ I/O auto-routing, systematic signal-name prefixes, and pool-ordered file layout — with a real excerpt from the emitted tutorial.v.
+description: The three-pass genController, hierarchical AIP_/AOP_/ABD_ I/O auto-routing, systematic signal-name prefixes, and pool-ordered file layout, with a real excerpt from the emitted tutorial.v.
 ---
 
 The **Verilog generator** (`src/gen/`) lowers the same elaborated model into
@@ -21,12 +21,12 @@ void GenController::start(){
 }
 ```
 
-1. **`initEle`** — recruit the model and build each module's generation
+1. **`initEle`**: recruit the model and build each module's generation
    metadata (`createModuleGen`, `setTopModule`, `startInitEle`), including the
    global input and output elements.
-2. **`routeIo`** — route I/O signals to the correct place across the module
+2. **`routeIo`**: route I/O signals to the correct place across the module
    tree (`startRouteEle`, `finalizeRouteEle`).
-3. **`generateEveryModule`** — dump the routed model to Verilog, one master
+3. **`generateEveryModule`**: dump the routed model to Verilog, one master
    file (and optionally one file per module).
 
 ```mermaid
@@ -87,8 +87,8 @@ not the order you wrote the design.
 
 ## Where to go next
 
-- [Parameter files](/cppbook/backends/parameters/) — `genFolder`,
+- [Parameter files](/cppbook/backends/parameters/): `genFolder`,
   `topFileName`, `topModName`, and the `testType` values that trigger
   generation.
-- [The Hybrid Simulator](/cppbook/backends/simulator/) — the other backend that
+- [The Hybrid Simulator](/cppbook/backends/simulator/): the other backend that
   reads the same model.

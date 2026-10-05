@@ -1,7 +1,7 @@
 /* Kathryn site theme.
  *
  * Palette comes from the tech report: katblue rgb(24,95,165) = #185FA5 and
- * katorange rgb(133,79,11) = #854F0B. Light mode is deliberately warm — an
+ * katorange rgb(133,79,11) = #854F0B. Light mode is deliberately warm: an
  * aged-paper cream, never pure white. Dark mode keeps Starlight's defaults
  * with the accent ramp swapped for a lightened katblue.
  */
@@ -90,7 +90,7 @@ header.header {
   max-width: 40ch;
 }
 
-/* Carolyne callout — occupies the hero's image slot (right side on desktop),
+/* Carolyne callout: occupies the hero's image slot (right side on desktop),
  * styled as its own bordered card so its copy is never mistaken for
  * Kathryn's own tagline. */
 .hero > .hero-html {
@@ -283,7 +283,7 @@ body.kat-resizing * {
 /* ---------------------------------------------------------------------------
    mermaid diagrams
    Diagrams render into a <pre class="mermaid">, so an inherited font would be
-   the monospace code font — while mermaid measures labels with a sans font,
+   the monospace code font, while mermaid measures labels with a sans font,
    leaving node boxes too small and text overflowing. Pin the same explicit
    sans stack as themeVariables.fontFamily in astro.config.mjs.
 --------------------------------------------------------------------------- */
@@ -302,7 +302,7 @@ pre.mermaid svg {
 }
 
 /* pan & zoom (public/scripts/diagram-pan-zoom.js): each diagram is a clipped
-   viewport — drag pans, Ctrl+scroll zooms, double-click resets */
+   viewport: drag pans, Ctrl+scroll zooms, double-click resets */
 pre.mermaid {
   position: relative;
   overflow: hidden;
@@ -372,9 +372,9 @@ pre.mermaid:focus-within .kat-diagram-controls {
 
 /* ---------------------------------------------------------------------------
    content figures (raster images)
-   The cppbook figures are black line art on full transparency — unreadable on
+   The cppbook figures are black line art on full transparency, unreadable on
    the dark theme without help. Light mode: a white "chip" card (background,
-   padding, border, radius). Dark mode: no light chip — the filter inverts the
+   padding, border, radius). Dark mode: no light chip. The filter inverts the
    art (black lines → light) and the chip's white background inverts with it
    into a near-black card; hue-rotate(180deg) keeps colored fills in their
    original hue family. Scoped to .sl-markdown-content so the header logo and
@@ -399,7 +399,7 @@ pre.mermaid:focus-within .kat-diagram-controls {
 
 :root[data-theme='dark'] .sl-markdown-content img {
   filter: invert(0.92) hue-rotate(180deg);
-  /* the filter inverts the border too — this light gray lands on a subtle
+  /* the filter inverts the border too. This light gray lands on a subtle
      dark gray after inversion */
   border-color: #cfcfcf;
 }
@@ -415,7 +415,7 @@ pre.mermaid:focus-within .kat-diagram-controls {
 /* ---- footer copyright ------------------------------------------------------ */
 /* Rendered by src/components/Footer.astro on every page. The docs carry no
    license grant, so the notice states the reservation and names the canonical
-   host — a mirror that strips it is easier to argue against. */
+   host. A mirror that strips it is easier to argue against. */
 .kat-copyright {
   margin: 1.5rem 0 0;
   padding-top: 1rem;

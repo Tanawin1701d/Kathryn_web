@@ -5,7 +5,7 @@ description: Runtime-selected element writes, whole-element write maps, and cust
 
 A **dynamic write** stores into an element chosen at runtime: the selected
 element takes the new value, every other element **holds**. Kathryn builds the
-per-element write-enable decode for you — a guarded clocked assign on each
+per-element write-enable decode for you: a guarded clocked assign on each
 element's register.
 
 Dynamic writes require a **reg backing** and the clocked operator `|=`. There
@@ -17,7 +17,7 @@ at runtime, and on a write destination each becomes a per-element enable:
 | Index | Enable for element `k` |
 | --- | --- |
 | `d[sig]` (binary address) | `sig == k`, built for you |
-| `d[fn]` (custom fn) | whatever `fn(k)` returns — a 1-bit signal you build |
+| `d[fn]` (custom fn) | whatever `fn(k)` returns, a 1-bit signal you build |
 
 ## Binary-address write
 
@@ -70,7 +70,7 @@ flowchart TB
 
 ## Whole-element write map
 
-A runtime index also accepts the `{field_name: source}` map form — each named
+A runtime index also accepts the `{field_name: source}` map form. Each named
 source lands on the field of that name, on the selected element:
 
 ```python
@@ -89,8 +89,8 @@ A single-field Karray also takes a bare scalar or int source
 ## Custom write enables: a callable index
 
 The binary decode covers "exactly one element, selected by an address". For
-anything else — a one-hot grant vector, a comparison, a mask you compute
-yourself, or a write that lands on *several* elements — pass a **function** as
+anything else (a one-hot grant vector, a comparison, a mask you compute
+yourself, or a write that lands on *several* elements), pass a **function** as
 the index. On a write destination it is called once per index of that
 dimension and must return a **1-bit enable**:
 
@@ -108,12 +108,12 @@ self.rf[lambda i: self.oh[i]].data |= self.src
 # compare: the same decode the binary form builds, written out by hand
 self.rf[lambda i: self.sel == i].data |= self.src
 
-# threshold: a MULTI-element write the binary decode cannot express —
+# threshold: a MULTI-element write the binary decode cannot express:
 # every element below thr takes the sentinel
 self.rg[lambda i: self.thr > i].data |= self.c_sn
 ```
 
-The callable fans out over the dimension's extent — one enable per element,
+The callable fans out over the dimension's extent, one enable per element,
 each built from that element's build-time index:
 
 ```mermaid
@@ -129,8 +129,8 @@ flowchart TB
 ```
 
 :::tip
-When a loop variable feeds the closure, bind it as a default argument —
-`lambda j, i=i: self.seli[i] == j` — the classic Python
+When a loop variable feeds the closure, bind it as a default argument
+(`lambda j, i=i: self.seli[i] == j`). This is the classic Python
 late-binding-in-loops fix. `tc32_karray_cus_index` uses exactly this shape.
 :::
 
@@ -141,7 +141,7 @@ The function must return a **1-bit** signal per index; anything wider is a
 
 :::caution
 **Combinational dynamic writes are rejected.** `rf[sel].data *= src` raises a
-`TypeError` on a wire-backed Karray — the non-selected elements would need to
+`TypeError` on a wire-backed Karray. The non-selected elements would need to
 hold their value, which a wire cannot do.
 
 **A bare `=` is always rejected.** Every Karray assignment must state its
@@ -153,17 +153,17 @@ address the dimension (4 elements need at least 2 bits); resolution fails with
 a `ValueError` otherwise.
 
 **Every dimension must be indexed.** A runtime index collapses one dimension
-like any other kind — it does not stand in for the ones you left out.
+like any other kind. It does not stand in for the ones you left out.
 :::
 
 ## Worked examples
 
-- **`tc31_karray_dynamic_assign`** — the write-side mirror of the dynamic read:
+- **`tc31_karray_dynamic_assign`**: the write-side mirror of the dynamic read:
   binary-address writes at two addresses, a one-hot custom-fn write, and a
   whole-element map write, each landing on exactly one element while the others
   hold. Every element is written by exactly one statement with a distinct
   value, so the final state is deterministic.
-- **`tc32_karray_cus_index`** — the custom-fn index in depth: per-element
+- **`tc32_karray_cus_index`**: the custom-fn index in depth: per-element
   compare enables built in a loop, element map writes over a seeded array, a
   dynamic write whose source is a raw int, and a reduce read on the same array.
 

@@ -5,7 +5,7 @@ description: zstate and zcase zero-cycle switches.
 
 `zstate` / `zcase` is Kathryn's zero-cycle switch: a multi-way select on an
 encoded signal, compiled straight into a Verilog `case` statement. Like the
-`z-` conditionals, it consumes **no clock cycles** — it is pure gating logic
+`z-` conditionals, it consumes **no clock cycles**. It is pure gating logic
 around the assignments in its arms. Combined with a state register, it is the
 natural way to write a classic FSM.
 
@@ -68,8 +68,8 @@ A few rules:
 ## Building an FSM
 
 An FSM is a state register plus a `zstate` over it. Each `zcase` arm describes
-one state: what to drive while in it, and — using the clocked `|=`
-assignment — which state to go to next. This combines the `zstate` switch of
+one state: what to drive while in it, and (using the clocked `|=`
+assignment) which state to go to next. This combines the `zstate` switch of
 `tc10` with the clocked-write gating shown for `zif` chains in
 [Conditionals](/userbook/flow/conditionals/) (`tc16`).
 
@@ -112,15 +112,15 @@ How it behaves, edge by edge:
 1. After the master reset, `state` holds `IDLE` (its reset value) and the
    enclosing sequence state arms the switch.
 2. While `state == IDLE` and `go` is low, the `zif` gate keeps the write to
-   `state` off — the FSM idles.
+   `state` off, so the FSM idles.
 3. The edge after `go` rises, `state <= RUN` latches. From that cycle `busy`
    is driven high combinationally (it drops the moment the state leaves
-   `RUN` — a Moore-style output).
+   `RUN`; this is a Moore-style output).
 4. The next edge latches `state <= DONE`, then the one after returns to
    `IDLE`.
 
 Because the whole `zstate` is zero-cycle, the FSM changes state on **every**
-clock edge according to the current state — there is no hidden schedule; the
+clock edge according to the current state. There is no hidden schedule; the
 only sequencing element is the `state` register you declared.
 
 The transitions this FSM encodes:
@@ -143,16 +143,16 @@ after power-up and no `zcase` arm matches, so the FSM never starts. See
 :::note
 `zstate`/`zcase` selects on a value you *encode yourself* in a register. If
 what you want is "step 1, then step 2, then step 3", you do not need an FSM at
-all — a plain `seq` block already generates that state chain for you
+all. A plain `seq` block already generates that state chain for you
 ([Sequential & Parallel](/userbook/flow/seq-and-par/)). Reach for
 `zstate` when transitions are data-dependent and non-linear.
 :::
 
 ## When to use which multi-way construct
 
-- **`zstate`/`zcase`** — select on an encoded value; exactly the arm whose
+- **`zstate`/`zcase`**: select on an encoded value; exactly the arm whose
   value matches is active; compiles to a `case`.
-- **`zif`/`zelif`/`zelse`** — select on arbitrary 1-bit conditions with
+- **`zif`/`zelif`/`zelse`**: select on arbitrary 1-bit conditions with
   priority order; compiles to an `if/else if` chain.
-- **`pick`/`pif`/`pidef`** — independent gated branches with no chaining; see
+- **`pick`/`pif`/`pidef`**: independent gated branches with no chaining; see
   [Pick](/userbook/flow/pick/).

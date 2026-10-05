@@ -20,7 +20,7 @@ They live under `src/model/complex_hardware/`: `arb/`, `karray/`,
 
 ## CcpIdent and CcpBase
 
-`CcpIdent` (`common/ccp_ident.rs`) is the usual `Copy` handle — an `IdentBase`
+`CcpIdent` (`common/ccp_ident.rs`) is the usual `Copy` handle: an `IdentBase`
 plus the `CcpType` discriminant and the owning `ModuleIdent`:
 
 ```rust
@@ -31,7 +31,7 @@ pub struct CcpIdent {
 }
 ```
 
-`CcpBase` (`common/ccp_base.rs`) is deliberately tiny — three methods, mirroring
+`CcpBase` (`common/ccp_base.rs`) is deliberately tiny: three methods, mirroring
 `FlowBlock` and `HcpBase`:
 
 ```rust
@@ -40,7 +40,7 @@ pub trait CcpBase {
     fn build(&mut self, arena: &mut ModelArena);
     /// Overwrite the stored ident (after module stamping re-stamps it).
     fn set_ccp_ident(&mut self, ident: CcpIdent);
-    /// Put this CCP back into its own typed slot — zero match for callers.
+    /// Put this CCP back into its own typed slot, zero match for callers.
     fn replace_back_into_arena(self: Box<Self>, arena: &mut ModelArena);
 }
 ```
@@ -71,7 +71,7 @@ assert!(matches!(stage, ModuleInitStage::CompInit | ModuleInitStage::FlowBlockIn
         "stamp_ccp_to_parent_module: CCPs cannot be created during {stage:?}");
 ```
 
-The build pass only *wires* existing CCPs, never makes new ones — so there is no
+The build pass only *wires* existing CCPs, never makes new ones, so there is no
 `hcp_pending_buffer` equivalent for CCPs. The stamped ident is written back into
 the stored object, then pushed onto the module's `ccps_i` list; the owning
 module calls `arena.build_ccp(i)` for each of them inside `build_flow_base`
@@ -89,7 +89,7 @@ flowchart TB
 ## Arb
 
 `arb/arb.rs` is the smallest of the three and the only one whose `build` does
-real graph work. Each leaf owns a 1-bit req/ack wire pair — unless a channel is
+real graph work. Each leaf owns a 1-bit req/ack wire pair, unless a channel is
 hard-tied to constant 1 (`ArbLockedChannel::Req` / `::Ack`), which is what
 `pip(auto_req=True)` and `zync(auto_ack=True)` add at the ends of a pipeline
 chain.
@@ -112,9 +112,9 @@ user-facing surface is on the [Arbiters](/userbook/pipelines/arbiters/) page.
 ## Karray
 
 Karray is the largest CCP and the one with a real internal architecture. The
-struct itself (`karray/karray.rs`) is deliberately dumb — shape, element record,
+struct itself (`karray/karray.rs`) is deliberately dumb (shape, element record,
 backing, and a flat `backing_hcps` vector indexed
-`flat * field_count + field_idx` — and its `build` is a **no-op**: the backing
+`flat * field_count + field_idx`), and its `build` is a **no-op**: the backing
 HCPs are plain registered components whose reset/default events the module build
 pass already handles, and there is no internal graph to wire.
 
@@ -122,10 +122,10 @@ All the work lives in two engines plus the pieces they share:
 
 | File | Role |
 |------|------|
-| `kidx.rs` | `KIdx` — the ONE unified index type, and `check_kidx` validation |
+| `kidx.rs` | `KIdx`: the ONE unified index type, and `check_kidx` validation |
 | `karray_meta.rs` | the element record types + the index-width helper |
 | `karray_env.rs` | `KReadEnv` (scoped arena + reduce-select callback), `DirectKEnv` |
-| `karray_view.rs` | `KView` — the shaped read result the write engine consumes |
+| `karray_view.rs` | `KView`: the shaped read result the write engine consumes |
 | `karray_read.rs` | the read engine |
 | `karray_write.rs` | the write engine |
 | `karray_hw_build.rs` | shared wiring primitives (muxes, write-enables, join) |
@@ -139,26 +139,26 @@ engine composed with the write engine, arranged by the proxies.
 Two Karray features exist purely on the Python side, with no new Rust-core
 mechanism:
 
-- **Call-site field settlement** — a `kaf()` descriptor in a `Karray`
+- **Call-site field settlement**: a `kaf()` descriptor in a `Karray`
   subclass's body is only the *default*. An int keyword at instantiation
   (`Entry(REG, (4,), "e", data=16, spectag=kaf(8))`) overrides a declared
   field's width, or appends a field that only that particular array carries.
   The Rust core needed no change for this: a `Karray` already accepted an
   arbitrary `Vec<KarrayField>`. `resolve_karray_field_specs`
-  (`py/kathryn/complex_hardware/karray_field.py`) is the sole decision point —
-  it computes the per-instantiation field list and passes it across the
+  (`py/kathryn/complex_hardware/karray_field.py`) is the sole decision point.
+  It computes the per-instantiation field list and passes it across the
   boundary already resolved; the class's own field list is never mutated.
-- **`Karray.reset(**fields)`** — a whole-array reset. It is implemented via a
+- **`Karray.reset(**fields)`**: a whole-array reset. It is implemented via a
   new layout-query proxy, `karray_element_hcp(karray_i, coord, field_idx)`
   (`arena_impl_ccp_karray.rs`), which is a pure static-coordinate lookup: for
   each element it resolves the backing `HcpIdent` and the DSL calls that
-  register's own `.reset(value)`. There is no Karray-level reset concept —
-  priority and clock behavior stay exactly the backing register's, and the
+  register's own `.reset(value)`. There is no Karray-level reset concept.
+  Priority and clock behavior stay exactly the backing register's, and the
   call is rejected on a wire-backed array (see
   [Backings](/userbook/karray/backings/)) because a wire has no `.reset()` to
   call.
 
-### KIdx — one index, four variants
+### KIdx: one index, four variants
 
 Every access selects each dimension with a `KIdx`, and every kind collapses its
 dimension to exactly one element:
@@ -197,12 +197,12 @@ flowchart TB
 ### The read engine
 
 `read_one_field` / `read_view` resolve a selection to one HCP per requested
-field. A static-only selection returns the backing HCPs directly — **zero extra
+field. A static-only selection returns the backing HCPs directly: **zero extra
 hardware**. Each runtime dimension folds its fan-out with a balanced 2:1 tree:
 
-- **`Dyn`** — a mux tree with one shared select bit per level (`~sig[layer]`
+- **`Dyn`**: a mux tree with one shared select bit per level (`~sig[layer]`
   picks the left child).
-- **`CusRd`** — a reduce tree: the user's select fn is called per pair through
+- **`CusRd`**: a reduce tree: the user's select fn is called per pair through
   `KReadEnv::reduce_select`, with each side's carried fields plus the dimension
   indices it covers, and may return extras that are layered onto the merged node
   for the next level.
@@ -211,7 +211,7 @@ All carried fields ride the **same** tree (one wire per field per node), so a
 multi-field read shares the select logic. When a reduce dim is present the tree
 carries *every* field, since the select fn may compare any of them.
 
-### KReadEnv — why the arena is never held
+### KReadEnv: why the arena is never held
 
 A reduce select fn is user Python that **re-enters the arena** to build its
 select expression. The engine therefore never holds a long-lived borrow: every
@@ -231,14 +231,14 @@ pub trait KReadEnv {
 
 This is what keeps the engine PyO3-free: the Python connector implements the
 trait over the arena pyclass with scoped `borrow_mut`s, while the Rust-native
-`DirectKEnv` wraps a plain `&mut ModelArena` and errors on `reduce_select` —
-there is no Rust-side select fn, so a reduce read is only drivable from Python.
+`DirectKEnv` wraps a plain `&mut ModelArena` and errors on `reduce_select`.
+There is no Rust-side select fn, so a reduce read is only drivable from Python.
 
 ### The write engine and field pairing
 
 `karray_write.rs::write` owns all statement policy: the operator guard
 (`|=` needs a reg backing, `*=` a wire), the runtime-write guard (a
-runtime-collapsed write needs a reg — a wire cannot hold the non-selected
+runtime-collapsed write needs a reg, as a wire cannot hold the non-selected
 elements), field pairing, and the join of every emitted meta into **one** basic
 node.
 
@@ -250,7 +250,7 @@ Pairing is chosen by the policy the source `KView` stamped on itself:
 | `Named` | scalar / map sources | names are already canonical for this array, so pair by name; widths auto-resize in `gen_asm_meta` |
 
 The skipped-field list travels back to the Python connector, which turns it into
-a `warnings.warn` — that is where the "skipped fields" warning on a k2k copy
+a `warnings.warn`. That is where the "skipped fields" warning on a k2k copy
 comes from. If nothing pairs at all, the write is a `KarrayErr::Value`.
 
 ### Errors that cross the boundary
@@ -280,14 +280,14 @@ pub struct DynCounter {
     width     : i32,
     cnt_reg_i : HcpIdent,          // the committed value (clocked)
     pending_i : Option<HcpIdent>,  // head of the uncommitted add chain
-    stage_cnt : u32,               // stages created so far — naming only
+    stage_cnt : u32,               // stages created so far, naming only
 }
 ```
 
 - `add(k, Some(en))` builds a 2:1 comb mux (`en ? prev + k : prev`) via the
   shared `ccp_hw_build::mux_into_wire`; `add(k, None)` is a plain adder with no
   mux.
-- `prev` is the previous stage — the register itself for the first add — so
+- `prev` is the previous stage (the register itself for the first add), so
   simultaneously-enabled adds **accumulate** within one cycle.
 - `update()` commits the chain head into the register as one basic node attached
   to the current scope (the enclosing build wires its clock), and **consumes**
@@ -307,5 +307,5 @@ The user-facing surface is on the [Counter](/userbook/lib/counter/) page.
 6. A PyO3 mirror under `src/applications/py/model/complex_hardware/<name>/`
    and a Python handle class in `py/kathryn/complex_hardware/`.
 
-Nothing in the module build, the routing pass, or the Verilog backend changes —
-a CCP's hardware is ordinary HCPs by the time either of those runs.
+Nothing in the module build, the routing pass, or the Verilog backend changes.
+A CCP's hardware is ordinary HCPs by the time either of those runs.

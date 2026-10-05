@@ -6,10 +6,10 @@ description: Clocked (|=) versus combinational (*=) assignment, the per-signal-k
 Kathryn has two assignment operators, and the choice between them is the
 choice between a flip-flop update and same-cycle logic:
 
-- **`dest |= src`** — **clocked** assignment. On the clock edge (when the
+- **`dest |= src`**: **clocked** assignment. On the clock edge (when the
   enclosing flow step is active), `dest` latches `src`. This is Verilog's
   non-blocking `<=` inside an `always @(posedge clk)` block.
-- **`dest *= src`** — **combinational** assignment. `dest` follows `src`
+- **`dest *= src`**: **combinational** assignment. `dest` follows `src`
   within the same cycle. This is driven from an `always @(*)` block.
 
 ```python
@@ -24,7 +24,7 @@ class example(Module):
 
 Assignments are made inside flow blocks (here `with seq():`) in `@flow`
 methods; each one becomes a node of the enclosing block, which supplies the
-enable condition — in a `seq`, "this step is active". See
+enable condition (in a `seq`, "this step is active"). See
 [Seq & Par](/userbook/flow/seq-and-par/).
 
 :::note
@@ -136,14 +136,14 @@ and the low bits are kept. To be explicit, slice the source or use
 
 ## Multiple writes to one destination
 
-Several assignments may target the same register — from different steps,
+Several assignments may target the same register, from different steps,
 branches, or parallel blocks. When more than one can fire in the same cycle,
 their ordering is governed by the write-priority system: higher-priority
 writes are emitted later in the register's always block and therefore win.
 See [Write Priority](/userbook/priority/write-priority/).
 
 Two built-in fallbacks ride on this same mechanism: register **reset values**
-(maximum priority) and wire **defaults** (minimum priority) — covered next in
+(maximum priority) and wire **defaults** (minimum priority). They are covered next in
 [Reset & Defaults](/userbook/core/reset-and-defaults/).
 
 ## The emitted Verilog
@@ -159,6 +159,6 @@ always @(posedge WIRE_clk_12) begin
 end
 ```
 
-— a non-blocking write, guarded by the enable of the flow step that contains
+This is a non-blocking write, guarded by the enable of the flow step that contains
 it. A combinational `*=` emits the same shape under `always @(*)` with no
 clock or guard state.

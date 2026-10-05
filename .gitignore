@@ -16,5 +16,6 @@ yarn-error.log*
 
 .DS_Store
 
-# Claude Code local (internal editorial notes — never commit)
+# Claude Code local (internal editorial notes, never commit)
 CLAUDE.local.md
+CLAUDE.md

@@ -1,15 +1,15 @@
 ---
 title: Python Layer
-description: How the PyO3 bindings and the pure-Python DSL are structured — the PyO3-free core rule, mirrored module trees, single-source-of-truth enums, and the maturin build.
+description: How the PyO3 bindings and the pure-Python DSL are structured, covering the PyO3-free core rule, mirrored module trees, single-source-of-truth enums, and the maturin build.
 ---
 
 The Python frontend is split into **two layers**:
 
-1. **Low-level PyO3 binding** — `src/applications/py/` in the Rust crate.
+1. **Low-level PyO3 binding**: `src/applications/py/` in the Rust crate.
    Thin `#[pyclass]` wrappers (`PyModelArena`, `PyHcpIdent`, `PySlice`, …)
    that expose the arena and its ident handles to Python, one method per host
    operation.
-2. **Pure-Python DSL** — `py/kathryn/`. A plain Python package that wraps the
+2. **Pure-Python DSL**: `py/kathryn/`. A plain Python package that wraps the
    binding into an HDL-like language: operator overloading on signals, context
    managers for flow blocks, a `Module` base class with `@init` / `@flow`
    phase decorators.
@@ -25,7 +25,7 @@ flowchart TB
     PYO3 --> CORE["PyO3-free Rust core<br/>ModelArena, HcpIdent, Slice"]
 ```
 
-## The golden rule — the core stays PyO3-free
+## The golden rule: the core stays PyO3-free
 
 Core model types (`HcpIdent`, `Slice`, `FlowBlockIdent`, `ModelArena`, …)
 carry **no** PyO3 macros. All bindings are gated behind the `python` Cargo
@@ -40,7 +40,7 @@ pub mod params;
 pub mod backends;
 pub mod debug;
 
-// Python bindings layer — the ONLY place in the crate that contains PyO3
+// Python bindings layer: the ONLY place in the crate that contains PyO3
 // macros. Gated behind the `python` feature so the default build stays clean.
 #[cfg(feature = "python")]
 pub mod applications;
@@ -59,7 +59,7 @@ python = ["dep:pyo3", "dep:num-bigint"]
 Both dependencies are optional, so the 0-error baseline build (see
 [Conventions](/devbook/contributing/conventions/)) never touches PyO3 or
 bigint. When you add anything Python-facing, it goes under
-`src/applications/py/` — nowhere else in the crate may reference `pyo3`.
+`src/applications/py/`. Nowhere else in the crate may reference `pyo3`.
 
 ### The wrapper newtype pattern
 
@@ -90,7 +90,7 @@ in. Ident/value wrappers are `#[pyclass(..., from_py_object)]` +
 `#[derive(Clone, Copy)]` so Python passes them by value as arguments, exactly
 like the core [ident pattern](/devbook/core/ident-pattern/).
 
-The arena wrapper is deliberately **`unsendable`** — single-threaded by
+The arena wrapper is deliberately **`unsendable`**: single-threaded by
 design, mirroring the arena being the sole Rust-side owner:
 
 ```rust
@@ -118,43 +118,43 @@ file so the mirror is obvious:
 
 ```
 src/applications/py/
-  mod.rs                          — #[pymodule] _kathryn(); registers classes + enums
+  mod.rs                          - #[pymodule] _kathryn(); registers classes + enums
   model/
-    model_arena.rs                — #[pyclass(unsendable)] PyModelArena
+    model_arena.rs                - #[pyclass(unsendable)] PyModelArena
     arena_impl_py.rs
     hw_component/
-      arena_factory_hwc_py.rs         — mk_reg / mk_wire / mk_val / mk_mem_blk / mk_mem_ele
-      arena_factory_hwc_expr_py.rs    — mk_expression / mk_expression_single / mk_extend_bit
-      arena_impl_hwc_py.rs            — gen_basic_assign and higher-level HWC ops
+      arena_factory_hwc_py.rs         - mk_reg / mk_wire / mk_val / mk_mem_blk / mk_mem_ele
+      arena_factory_hwc_expr_py.rs    - mk_expression / mk_expression_single / mk_extend_bit
+      arena_impl_hwc_py.rs            - gen_basic_assign and higher-level HWC ops
       common/{hcp_ident_py.rs, slice_py.rs, operand_py.rs}
     flow_block/
-      arena_factory_flow_block_py.rs  — mk_flow_block_* (seq/par/cond/zero/while/…)
-      arena_impl_flow_block_py.rs     — initialize_flow_block / finalize_flow_block
+      arena_factory_flow_block_py.rs  - mk_flow_block_* (seq/par/cond/zero/while/…)
+      arena_impl_flow_block_py.rs     - initialize_flow_block / finalize_flow_block
       flow_block_ident_py.rs
     module/
-      arena_factory_module_py.rs      — mk_module
-      arena_impl_module_py.rs         — track/untrack module scopes
+      arena_factory_module_py.rs      - mk_module
+      arena_impl_module_py.rs         - track/untrack module scopes
       module_ident_py.rs
     complex_hardware/
-      arena_factory_ccp_py.rs         — mk_arb / mk_karray / mk_dyn_counter
-      ccp_ident_py.rs                 — PyCcpIdent
-      arb/arena_impl_ccp_arp_py.rs    — leaves, master ack / hold / reset
-      karray/arena_impl_ccp_karray_py.rs — read / assign / k2k + layout queries
-      karray/kidx_py.rs               — decodes the (kind, ints, sigs) selector
+      arena_factory_ccp_py.rs         - mk_arb / mk_karray / mk_dyn_counter
+      ccp_ident_py.rs                 - PyCcpIdent
+      arb/arena_impl_ccp_arp_py.rs    - leaves, master ack / hold / reset
+      karray/arena_impl_ccp_karray_py.rs - read / assign / k2k + layout queries
+      karray/kidx_py.rs               - decodes the (kind, ints, sigs) selector
                                         triples into KIdx; maps KarrayErr onto
                                         TypeError vs ValueError, and skipped-field
                                         reports onto warnings.warn
-      dyn_counter/arena_impl_ccp_dyn_counter_py.rs — add / update / reg / now
-    controller/asm_mode_py.rs         — priority mode + DEFAULT_UE_PRI_* consts
-    validate_py.rs                    — check_flow_block_prefinalize
-  backends/verilog/backend_py.rs      — PyBackendVerilog
+      dyn_counter/arena_impl_ccp_dyn_counter_py.rs - add / update / reg / now
+    controller/asm_mode_py.rs         - priority mode + DEFAULT_UE_PRI_* consts
+    validate_py.rs                    - check_flow_block_prefinalize
+  backends/verilog/backend_py.rs      - PyBackendVerilog
 ```
 
 The file split mirrors the host `arena_factory_*` / `arena_impl_*` split
 (see [Factories and CRUD](/devbook/core/factories-and-crud/)). PyO3's
 `multiple-pymethods` feature lets every file contribute its own
 `#[pymethods] impl PyModelArena` block, so a new binding file goes under the
-mirror path matching the host file it wraps — do not pile everything into
+mirror path matching the host file it wraps. Do not pile everything into
 one block.
 
 Binding conventions at a glance:
@@ -167,7 +167,7 @@ Binding conventions at a glance:
 | Arguments | wrappers accept/return `Py*` newtypes; convert with `.into()` |
 | Threading | `PyModelArena` is `unsendable`; one arena per process |
 
-## Enums — single source of truth
+## Enums: single source of truth
 
 Rust enums that cross the boundary are exposed **once**, built at module init
 by walking the core enum's `from_index` / `variant_name` pair. Python never
@@ -192,9 +192,9 @@ fn add_logic_op_enum(m: &Bound<'_, PyModule>) -> PyResult<()> {
 }
 ```
 
-Five enums follow this pattern today — `LogicOp`, `ArbSamePriPolicy`,
+Five enums follow this pattern today: `LogicOp`, `ArbSamePriPolicy`,
 `ArbLockedChannel`, `HwComponentType` (member name = `global_prefix`, value =
-discriminant), and `FlowBlockType` — all registered in the `#[pymodule]`
+discriminant), and `FlowBlockType`. All are registered in the `#[pymodule]`
 entry point:
 
 ```rust
@@ -218,7 +218,7 @@ fn _kathryn(m: &Bound<'_, PyModule>) -> PyResult<()> {
 ```
 
 :::note
-Follow this pattern for any new enum crossing the boundary — never duplicate
+Follow this pattern for any new enum crossing the boundary. Never duplicate
 a variant list on the Python side.
 :::
 
@@ -259,8 +259,8 @@ what the constants mean.
 
 ## The pure-Python DSL (`py/kathryn/`)
 
-Every DSL wrapper holds **only** a Rust ident — ownership of all model
-objects stays in Rust — and every operation routes through one process-wide
+Every DSL wrapper holds **only** a Rust ident (ownership of all model
+objects stays in Rust), and every operation routes through one process-wide
 arena.
 
 - **`_session.py`** builds the singleton **empty** `ModelArena` at import
@@ -269,7 +269,7 @@ arena.
   with `set_top(module)`; nothing opens a module scope at import time. The
   session also owns `arena()`, `reset()`, the per-prefix auto-name counter,
   the deferred-flow pool, `gen_flow()`, `build_flow()`, and `emit_verilog()`.
-- **`signal.py`** — `SignalRef` (ident + optional `Slice`) with operator
+- **`signal.py`**: `SignalRef` (ident + optional `Slice`) with operator
   overloading. Binary operators build expressions through the binding:
 
   ```python
@@ -289,33 +289,33 @@ arena.
       return expr(out)
   ```
 
-  Assignment uses augmented operators — `|=` for clocked destinations
-  (reg/mem), `*=` for combinational ones (wire/io_wire) — both routed to
+  Assignment uses augmented operators: `|=` for clocked destinations
+  (reg/mem), `*=` for combinational ones (wire/io_wire). Both are routed to
   `gen_basic_assign`. Slicing is inclusive: `sig[hi, lo]` maps to the
   half-open Rust `Slice(lo, hi+1)`.
-- **`flow_block.py`** — flow blocks are context managers. `__enter__` calls
+- **`flow_block.py`**: flow blocks are context managers. `__enter__` calls
   `initialize_flow_block` (push onto the init stack); `__exit__` calls
   `finalize_flow_block` (pop + attach to the parent). There is no
-  Python-side build hook — the build runs later at model level.
-- **`module.py`** — modules are always classes. `@init` methods run
+  Python-side build hook. The build runs later at model level.
+- **`module.py`**: modules are always classes. `@init` methods run
   **eagerly** in `__init__` inside a `track_module_at_com_init` /
   `untrack_module_at_com_init` scope; `@flow` methods are **deferred**,
   registered into the process-wide `_session` flow pool and executed for all
   modules by one top-level `gen_flow()` call. The decorators only tag the
   function with a `_kathryn_phase` attribute; `Module._phase_methods` walks
   the reversed MRO so inherited phases run before derived ones.
-- **`priority.py`** — raw `set_priority` / `set_priority_auto` setters plus a
+- **`priority.py`**: raw `set_priority` / `set_priority_auto` setters plus a
   `priority(p)` context manager that restores the previous mode on exit.
-- **`complex_hardware/`** — the CCP surfaces, each a handle over a `CcpIdent`:
+- **`complex_hardware/`**: the CCP surfaces, each a handle over a `CcpIdent`:
   `arb.py` (`Arb`, `ArbLeaf`), `pip_con.py` (`PipCon`, a thin `Arb` subclass),
   `counter.py` (`counter`), and the Karray trio `karray.py` /
-  `karray_field.py` / `karray_ref.py`. `karray_field.py` is pure Python — the
+  `karray_field.py` / `karray_ref.py`. `karray_field.py` is pure Python. The
   `kaf()` descriptors, `KBundle`, and the field-resolution walk all run before
   anything crosses the boundary, so the Rust core only ever receives a flat
   `(name, width)` list.
-- **`combinational.py`** — `mux`, `any_of`, `sum_cnt`, `rotate_left`. Each one
+- **`combinational.py`**: `mux`, `any_of`, `sum_cnt`, `rotate_left`. Each one
   calls straight into the Rust core (`_session.arena().gen_mux(...)`, and so
-  on for the other three) — the topology, width-checking, and node-assembly
+  on for the other three). The topology, width-checking, and node-assembly
   logic all live in `src/model/arena_impl_comb.rs`, not here. See
   [Combinational Primitives](/devbook/model/combinational/) for what each
   generator builds.
@@ -345,7 +345,7 @@ The literal crosses the boundary as a `num_bigint::BigInt`, so any width or
 magnitude works, including negatives (two's-complement masking).
 :::
 
-## Build — maturin mixed project
+## Build: maturin mixed project
 
 Packaging is a maturin **mixed Rust/Python project**:
 
@@ -363,18 +363,18 @@ module-name   = "kathryn._kathryn"
 
 The native extension is built as `kathryn._kathryn` and dropped inside the
 pure-Python package `py/kathryn/`. The `#[pymodule]` function is therefore
-named `_kathryn` — its name must match the last `module-name` component.
+named `_kathryn`, because its name must match the last `module-name` component.
 
 Releases go out as prebuilt wheels on
 [PyPI](https://pypi.org/project/kathryn/), so a user's `pip install kathryn`
 needs no Rust toolchain. The `.github/workflows/wheels.yml` workflow builds
 the Linux / macOS / Windows matrix with `maturin-action`, runs `py/tests`
 against the built wheel, and publishes on a version tag through PyPI trusted
-publishing (OIDC — no token is stored in the repository).
+publishing (OIDC, no token is stored in the repository).
 
 Without maturin, a manual dev loop also works: `cargo build --features
 python`, then copy `target/debug/libkathryn.so` into the package. **Copy to
-the ABI-tagged name, not just `_kathryn.so`** — if a previous install left
+the ABI-tagged name, not just `_kathryn.so`**. If a previous install left
 `_kathryn.cpython-313-x86_64-linux-gnu.so` in the package, CPython loads
 *that* in preference to the bare name and you silently run a stale build:
 

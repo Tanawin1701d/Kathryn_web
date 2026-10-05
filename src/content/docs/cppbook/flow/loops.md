@@ -18,13 +18,13 @@ condition is checked:
 #define cdowhile(expr) for(auto kathrynBlock = new FlowBlockDowhile(expr, DOWHILE); kathrynBlock->doPrePostFunction(); kathrynBlock->step())
 ```
 
-- **`cwhile(cond)`** — **c for combinational**: checks `cond` combinationally
+- **`cwhile(cond)`**: **c for combinational**: checks `cond` combinationally
   *before* each iteration (its condition node is a `PseudoNode`), so the check
-  costs **no cycle** — each iteration costs only the body.
-- **`swhile(cond)`** — **s for state**: the check happens from a clocked
+  costs **no cycle**, so each iteration costs only the body.
+- **`swhile(cond)`**: **s for state**: the check happens from a clocked
   **`StateNode`**, spending **one extra cycle per iteration** but seeing the
   settled value.
-- **`cdowhile(cond)`** — runs the body first, then checks `cond`
+- **`cdowhile(cond)`**: runs the body first, then checks `cond`
   combinationally *after* each iteration, so the body always runs at least
   once and the check costs no cycle.
 
@@ -49,7 +49,7 @@ flowchart TB
 ```
 
 Over `LC` iterations of a body that costs two sequential cycles,
-`cwhile`/`cdowhile` spend `2*LC` cycles but `swhile` spends `3*LC` — the
+`cwhile`/`cdowhile` spend `2*LC` cycles but `swhile` spends `3*LC`. The
 state check adds its cycle every time around.
 
 A `cdowhile`, from the repository `Readme.md`:
@@ -65,11 +65,11 @@ seq{
 }
 ```
 
-## `cloop` — fixed-count loop with a loop variable
+## `cloop`: fixed-count loop with a loop variable
 
 `cloop` runs its body a fixed number of times using a generated hardware
 counter, and exposes the count as a readable loop variable. Its macro takes
-**two** arguments — the loop-variable name and the count:
+**two** arguments: the loop-variable name and the count:
 
 ```cpp
 #define cloop(kathrynLoopName, loopNumber) \
@@ -92,7 +92,7 @@ seq{
 
 ## Exiting with sbreak
 
-To leave a loop from inside its body, use `sbreak` — the HDB-aware break. A
+To leave a loop from inside its body, use `sbreak`, the HDB-aware break. A
 native C++ `break` does not describe hardware control flow and must not be
 used inside an HDB body.
 
@@ -101,7 +101,7 @@ used inside an HDB body.
 ```
 
 :::note
-`sbreak` exists only in this C++ implementation — the Rust + Python rewrite
+`sbreak` exists only in this C++ implementation. The Rust + Python rewrite
 dropped it.
 :::
 
@@ -124,7 +124,7 @@ cwhile(a <= 48) {
 ```
 
 :::caution[sbreakCon is legacy]
-The conditional break `sbreakCon` is **not** available — the `FlowBlockSCBreak`
+The conditional break `sbreakCon` is **not** available. The `FlowBlockSCBreak`
 conditional constructor is marked legacy and its macro is commented out in
 `loop/cbreak.h`. Guard `sbreak` with a [conditional](/cppbook/flow/conditionals/)
 (as above) instead of passing a condition to the break itself.

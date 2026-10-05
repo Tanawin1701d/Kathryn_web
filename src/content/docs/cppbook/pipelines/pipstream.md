@@ -1,6 +1,6 @@
 ---
 title: "pipStream"
-description: "How to use pipStream: write first-level blocks inside it and each one becomes a synchronous pipeline stage — no channels to declare."
+description: "How to use pipStream: write first-level blocks inside it and each one becomes a synchronous pipeline stage, with no channels to declare."
 ---
 
 `pipStream` is the highest-level pipeline [HDB](/cppbook/flow/hdb-overview/).
@@ -31,8 +31,8 @@ pipStream{
 }
 ```
 
-The two `seq` blocks are the two stages. They do **not** need equal latency —
-here stage 2 is slower than stage 1 — because stages advance by *readiness*: a
+The two `seq` blocks are the two stages. They do **not** need equal latency
+(here stage 2 is slower than stage 1), because stages advance by *readiness*: a
 finished stage waits for its neighbour, and a busy stage holds the stages
 before it back automatically.
 
@@ -45,7 +45,7 @@ multi-cycle, behavior.
 Here a two-stage design squares two Newton-Raphson square roots and
 multiplies them. The square root is an ordinary C++ helper that stamps HDBs
 into whatever stage calls it, and its `cdowhile` runs a data-dependent number
-of iterations — the stage still synchronizes correctly:
+of iterations. The stage still synchronizes correctly:
 
 ```cpp
 void sqrtInt(Operable& x, Reg& y){
@@ -75,7 +75,7 @@ void pipstream(Reg& instr){
 }
 ```
 
-The first-level blocks are the `decode(...)` line and the following `seq` —
+The first-level blocks are the `decode(...)` line and the following `seq`,
 one stage each. The `par` and `cdowhile` inside the `seq` are stage 2's
 internal behavior, and the `yNext` temporary costs no cycle.
 

@@ -11,7 +11,7 @@ node type, including the State Node's formal execution model.
 ## The nine node types
 
 Each node type below carries a distinct role in the elaborated graph. Three of
-them — Assignment, State, and Synchronize — do the bulk of
+them (Assignment, State, and Synchronize) do the bulk of
 the work; the remaining six are structural or value-carrying helpers.
 
 ### 1. Assignment Node
@@ -31,8 +31,8 @@ design writes.
 ### 2. State Node
 
 The backbone of most HDBs and the atomic element of the HDF state machine. Each
-HDB instantiates its own State Nodes, and a State Node represents a single state
-— it orchestrates the internal nodes it owns and defines their execution
+HDB instantiates its own State Nodes, and a State Node represents a single state.
+It orchestrates the internal nodes it owns and defines their execution
 conditions and connections. When a state is active it fires its Assignment
 Nodes and evaluates its outgoing dependencies to decide the next state. Its
 precise behavior is given by the [formal execution model](#formal-execution-model)
@@ -50,8 +50,8 @@ finishes rather than waiting a fixed, pessimistic number of cycles.
 ### 4. Pseudo Node
 
 A placeholder that supports cyclic node connections. When a connection must be
-recorded but its target node has not yet been instantiated — for example a
-backward edge that closes a loop — a Pseudo Node stands in for the target and is
+recorded but its target node has not yet been instantiated (for example a
+backward edge that closes a loop), a Pseudo Node stands in for the target and is
 resolved to the real node once it exists. It carries no hardware of its own.
 
 ### 5. Dummy Node
@@ -61,7 +61,7 @@ participate in conditions and assignment sources like any other operand.
 
 ### 6. Operable Node
 
-Represents a readable hardware resource — anything derived from `Operable`, such
+Represents a readable hardware resource: anything derived from `Operable`, such
 as a register, wire, expression, or slot field. It is how a resource's current
 value is fed into a condition or an assignment's right-hand side; the
 [operator expressions](/cppbook/reference/operators/) a design builds are trees
@@ -77,7 +77,7 @@ design starts.
 
 Stalls execution until a Boolean condition is satisfied. It is what the
 [`scWait(cond)`](/cppbook/flow/waits/) construct elaborates into: the owning
-state holds — re-triggering itself through its hold input — until the condition
+state holds (re-triggering itself through its hold input) until the condition
 becomes true, then proceeds.
 
 ### 9. Wait-Cycle Node
@@ -118,12 +118,12 @@ The State Node's behavior is defined over the node graph as follows:
   <i>n</i><sub>k</sub>}
 - Current state node (tuple):
   <i>n</i><sub>sc</sub> = (<i>D</i><sub>cs</sub>, <i>n</i><sub>h</sub>,
-  <i>n</i><sub>is</sub>, <i>n</i><sub>ir</sub>) — dependency set
+  <i>n</i><sub>is</sub>, <i>n</i><sub>ir</sub>): dependency set
   <i>D</i><sub>cs</sub>; hold <i>n</i><sub>h</sub>; interrupt-start
   <i>n</i><sub>is</sub>; interrupt-reset <i>n</i><sub>ir</sub>.
-- Exit(<i>n</i><sub>i</sub>, <i>t</i>) ∈ {true, false} — node
+- Exit(<i>n</i><sub>i</sub>, <i>t</i>) ∈ {true, false}: node
   <i>n</i><sub>i</sub> finishes at cycle <i>t</i>.
-- <i>B</i>(<i>c</i>, <i>t</i>) ∈ {true, false} — Boolean condition <i>c</i> at
+- <i>B</i>(<i>c</i>, <i>t</i>) ∈ {true, false}: Boolean condition <i>c</i> at
   cycle <i>t</i>.
 - Dependency set: <i>D</i><sub>cs</sub> = {(<i>c</i>, <i>n</i><sub>i</sub>) |
   <i>n</i><sub>i</sub> ∈ <i>G</i>}.
@@ -152,8 +152,8 @@ the state's Assignment Nodes; <i>exit</i> gates <i>os</i> with the
 interrupt-reset signal and drives state transitions.
 
 :::note
-The hold input (<i>n</i><sub>h</sub>) lets a state re-trigger itself — the
-mechanism behind stalling constructs — while the interrupt-start /
+The hold input (<i>n</i><sub>h</sub>) lets a state re-trigger itself (the
+mechanism behind stalling constructs), while the interrupt-start /
 interrupt-reset pair (<i>n</i><sub>is</sub>, <i>n</i><sub>ir</sub>) lets
 enclosing blocks such as [pipelines](/cppbook/pipelines/pip-and-zync/) start
 or squash a state from outside its normal predecessor chain.

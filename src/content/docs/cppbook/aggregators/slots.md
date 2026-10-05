@@ -5,13 +5,13 @@ description: SlotMeta declares a named-field layout; RegSlot and WireSlot instan
 
 A **Slot** is the smallest **Hardware Aggregator** in Kathryn: one row of related
 resources that you address by *field name* instead of by hand-wiring each
-register. The abstraction has three parts — **Slot Meta**,
+register. The abstraction has three parts: **Slot Meta**,
 **Reg/Wire Slot**, and **[Table](/cppbook/aggregators/tables/)**. This page
 covers the first two; the Table page covers collections of slots.
 
 ## SlotMeta: the field layout
 
-`SlotMeta` is pure metadata — a named-field layout, mapping each field name to a
+`SlotMeta` is pure metadata: a named-field layout, mapping each field name to a
 bit width. It holds no hardware. The constructor takes parallel vectors of field
 names and field sizes (the layout is laid out from least- to most-significant
 field):
@@ -40,7 +40,7 @@ bare identifiers because its `parameter.h` defines each one as a string
 constant via the `O3_PARAM_STR` macro.)
 
 There is also a generative constructor that stamps out `numField` identically
-sized fields named `{prefix}_{i}` — used for register-file-style layouts where a
+sized fields named `{prefix}_{i}`, used for register-file-style layouts where a
 field per architectural register is wanted:
 
 ```cpp
@@ -48,7 +48,7 @@ field per architectural register is wanted:
 inline SlotMeta smARFBusy{"arfBusy", 1, REG_NUM, 0};
 ```
 
-`SlotMeta` supports layout algebra — create, merge, remove:
+`SlotMeta` supports layout algebra (create, merge, remove):
 `operator+` concatenates two layouts, `operator-` removes named fields,
 and `addField` appends one. It can also be sliced by index range, by an index
 list, or by a field-name range to produce a sub-layout.
@@ -64,7 +64,7 @@ flowchart LR
       F5["pc (ADDR_LEN)"]
     end
     SM -->|instantiate| RS
-    subgraph RS["RegSlot — one register per field"]
+    subgraph RS["RegSlot: one register per field"]
       R0["reg wbFin"]
       R1["reg isBranch"]
       R2["reg storeBit"]
@@ -78,7 +78,7 @@ flowchart LR
 
 A `RegSlot` instantiates one row of *registers* laid out by a `SlotMeta`; a
 `WireSlot` is the combinational (wire-backed) version with the same interface.
-Each field becomes its own independent hardware component — not a slice of one
+Each field becomes its own independent hardware component, not a slice of one
 packed word.
 
 ```cpp
@@ -94,8 +94,8 @@ opr& opc = dpValue("inst")(0, 7);      // read a slice of the inst field
 ```
 
 `<<=` is **Edge Assignment** (a one-edge CCO on register fields) and `=` is
-**Level Assignment** (combinational), exactly as for a plain register or wire —
-see [Assignments and expressions](/cppbook/core/assignments-and-expressions/).
+**Level Assignment** (combinational), exactly as for a plain register or wire.
+See [Assignments and expressions](/cppbook/core/assignments-and-expressions/).
 
 ### Partial per-field update
 
@@ -115,7 +115,7 @@ plain C++ value.
 
 An entire slot may be copied from another slot with `<<=`. When both slots share
 a `SlotMeta` this is a straight field-for-field copy; when the layouts differ,
-Kathryn performs **best-effort name mapping** — only fields whose names appear in
+Kathryn performs **best-effort name mapping**: only fields whose names appear in
 both layouts are connected. In the ROB, one dispatch copies two differently
 shaped source slots into an entry, and only the matching fields flow:
 
@@ -155,7 +155,7 @@ SET_ASM_PRI_TO_AUTO();
 
 ## Where to next
 
-- [Table and Mux](/cppbook/aggregators/tables/) — collections of
+- [Table and Mux](/cppbook/aggregators/tables/): collections of
   Reg Slots with indexed access and search.
-- [Decentralized Update](/cppbook/update/decentralized-update/) — how the update
+- [Decentralized Update](/cppbook/update/decentralized-update/): how the update
   events a slot write emits get prioritized and resolved.

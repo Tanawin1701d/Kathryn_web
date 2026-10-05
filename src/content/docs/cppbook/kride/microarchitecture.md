@@ -1,6 +1,6 @@
 ---
 title: Microarchitecture
-description: A tour of the major structures in Kride's core — ROB, reservation stations, register files, store buffer, broadcast network, and tag generation — and where Kathryn's three abstractions appear.
+description: A tour of the major structures in Kride's core (ROB, reservation stations, register files, store buffer, broadcast network, and tag generation) and where Kathryn's three abstractions appear.
 draft: true
 ---
 
@@ -14,7 +14,7 @@ and points out where Kathryn's three abstractions show up in real hardware.
 probes the five reservation stations and the RRF for free entries, renames, and
 then atomically updates the selected RSV, the ARF, the RRF, and the reorder
 buffer. Its `flow()` builds free-index searches for each RSV, forms two
-`RenameCmd`s, and — inside a guard on renamability — writes every downstream
+`RenameCmd`s, and (inside a guard on renamability) writes every downstream
 structure.
 
 ```mermaid
@@ -59,26 +59,26 @@ struct Rob: Module{
 
 The ROB tracks a commit pointer (`comPtr`) and exposes `com1Entry`/`com2Entry`
 so it can retire up to two entries per cycle. It is a
-[Table](/cppbook/aggregators/tables/) through and through — allocation on
+[Table](/cppbook/aggregators/tables/) through and through: allocation on
 dispatch, `wbFin` set on write-back, and commit driven off the pointer.
 
 ## Reservation stations
 
 The five stations live behind one shared base and two variants:
 
-- **`RsvBase`** (`rsv.h`) — the common `Table`-plus-`SlotMeta` machinery: an
+- **`RsvBase`** (`rsv.h`): the common `Table`-plus-`SlotMeta` machinery: an
   `execSrc` slot, a `SyncPip sync`, `slotReady`, `writeEntry`, and the abstract
   `buildIssue`.
-- **`IRsv`** (`irsv.h`) — the in-order variant, used for the branch and
+- **`IRsv`** (`irsv.h`): the in-order variant, used for the branch and
   load/store stations. It keeps an `allocPtr` and uses `searchIdx` to find free
   and ready entries in order.
-- **`ORsv`** (`orsv.h`) — the out-of-order variant, used for the two ALU
+- **`ORsv`** (`orsv.h`): the out-of-order variant, used for the two ALU
   stations and the multiplier. It adds a `sortBit` mechanism (`resetSortBit`)
   and `buildFreeIndex`, which can interleave two sibling tables to pick a free
   slot.
 
-`Rsvs` (`rsvs.h`) instantiates them all — `ORsv alu1, alu2, mul;` and
-`IRsv br, ls;` — and gathers them into `std::vector<RsvBase*> rsvs`, so
+`Rsvs` (`rsvs.h`) instantiates them all (`ORsv alu1, alu2, mul;` and
+`IRsv br, ls;`) and gathers them into `std::vector<RsvBase*> rsvs`, so
 broadcast events (`onMisPred`, `onSucPred`, `buildIssues`) fan out over every
 station in a loop. Each station is a [Table](/cppbook/aggregators/tables/) whose
 rows are [Slots](/cppbook/aggregators/slots/).
@@ -97,18 +97,18 @@ struct RegArch{
 };
 ```
 
-- **`Arf`** (`arf.h`) — the architectural register file, with rename/commit
+- **`Arf`** (`arf.h`): the architectural register file, with rename/commit
   logic driven by `RenameCmd`/`RenamedData` and priority constants
   (`ARF_MIS_PRIORITY` > `ARF_SUC_PRIORITY` > `ARF_REN_PRIORITY` >
   `ARF_COM_PRIORITY`). Those priorities are decentralized-update priorities.
-- **`Rrf`** (`rrf.h`) — the rename (physical) register file, a `Table` with a
+- **`Rrf`** (`rrf.h`): the rename (physical) register file, a `Table` with a
   free counter (`freenum`), a request pointer (`reqPtr`), and `isRenamable` /
   `onRename` used by dispatch.
 
 ## Store buffer
 
-`StoreBuf` (`storeBuf.h`) manages in-flight stores with three pointers —
-`finPtr`, `comPtr`, `retPtr` — over a `Table` plus a `daytas` memory. It uses
+`StoreBuf` (`storeBuf.h`) manages in-flight stores with three pointers
+(`finPtr`, `comPtr`, `retPtr`) over a `Table` plus a `daytas` memory. It uses
 `searchIdx` for a newest-match lookup and tracks fullness after mispredict kill.
 
 ![Kride store buffer](../../../../assets/cppbook/storeBuffer.png)
@@ -139,7 +139,7 @@ struct TagMgmt{
 ## The pipeline itself
 
 The front end runs inside Kathryn [`pip`/`zync`](/cppbook/pipelines/pip-and-zync/)
-Hybrid Design Blocks. `FetchMod::flow()` shows the pattern — a `pip` on the
+Hybrid Design Blocks. `FetchMod::flow()` shows the pattern: a `pip` on the
 fetch sync wrapping a `zync` on the decode sync:
 
 ```cpp
@@ -155,7 +155,7 @@ void flow(){
 `PipStage` (`stageStruct.h`) carries the per-stage sync metas (`sync_dp`,
 `sync_rs`, `sync_cm`, and the per-stage `ft`/`dc`/`ldSt` syncs) and the
 `onMisPred`/`onSucPred` handlers that kill or hold each stage on a branch
-outcome — the in-order front end squashes, the out-of-order back end is left to
+outcome. The in-order front end squashes, and the out-of-order back end is left to
 drain.
 
 ## See also

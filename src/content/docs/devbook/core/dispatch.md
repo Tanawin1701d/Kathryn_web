@@ -10,7 +10,7 @@ discriminant to the right typed group. That bridge is the dispatch layer, and
 it obeys one iron rule:
 
 > **For each (discriminant, trait) pair there is exactly ONE `match`.**
-> Everything above it is trait-object polymorphism — zero `match`, zero
+> Everything above it is trait-object polymorphism: zero `match`, zero
 > per-variant knowledge.
 
 Per-variant matches sprinkled through higher-level code are banned because
@@ -24,15 +24,15 @@ one arm plus one `impl` block, and the compiler finds everything else.
 Each `arena_impl_*` file owns the single match for its category, wrapped in a
 macro so the borrow flavour (`get` / `get_mut` / `take`) can be reused.
 
-### `dispatch_hcp!` — hardware components
+### `dispatch_hcp!`: hardware components
 
-`src/model/hw_component/arena_impl_hwc.rs` (abridged — the real macro has one
+`src/model/hw_component/arena_impl_hwc.rs` (abridged; the real macro has one
 arm per `HwComponentType` variant):
 
 ```rust
 // dispatch_hcp!: two forms.
-//   dispatch_hcp!(self, ident, method) — returns &dyn / &mut dyn HcpAssignable.
-//   dispatch_hcp!(take self, ident)    — returns Box<dyn HcpBase> (owned).
+//   dispatch_hcp!(self, ident, method) - returns &dyn / &mut dyn HcpAssignable.
+//   dispatch_hcp!(take self, ident)    - returns Box<dyn HcpBase> (owned).
 macro_rules! dispatch_hcp {
     ($self:expr, $hcpIdent:expr, $method:ident) => {{
         let handle = *$hcpIdent.get_arena_handle();
@@ -77,19 +77,19 @@ flowchart TB
 ```
 
 Note the asymmetry: `take_hcp` needs the ONE match, but `replace_back_hcp`
-needs **none** — `HcpBase` (`src/model/hw_component/common/hcp_base.rs`)
+needs **none**: `HcpBase` (`src/model/hw_component/common/hcp_base.rs`)
 requires every concrete type to know its own slot:
 
 ```rust
 pub trait HcpBase: HcpAssignable + HcpIdentifiable {
     // Each concrete HCP type routes itself back to the correct typed arena
-    // slot — callers use zero match.
+    // slot, callers use zero match.
     fn replace_back_into_arena(self: Box<Self>, arena: &mut ModelArena);
     // gather_dep_hcps / remap_dep_hcps with pool-walking defaults ...
 }
 ```
 
-### `dispatch_ncp!` — flow nodes
+### `dispatch_ncp!`: flow nodes
 
 `src/model/nodes/arena_impl_node.rs` matches on `NodeType` and backs the
 `&dyn NcpNode` accessors, which in turn power narrow public queries so
@@ -106,7 +106,7 @@ The owned pair `take_ncp_node` (one match over `NodeType`) /
 `replace_back_ncp_node` (zero match, via `NcpNode::replace_back_into_arena`)
 lives in the same file.
 
-### `dispatch_ue_common!` — update events
+### `dispatch_ue_common!`: update events
 
 `src/model/hw_component/common/arena_impl_ue.rs`:
 
@@ -139,10 +139,10 @@ pub fn is_ue_joinable(&mut self, ue_1: UpdateEventIdent, ue_2: UpdateEventIdent)
 }
 ```
 
-### Flow blocks — the fully match-free upper layer
+### Flow blocks: the fully match-free upper layer
 
 `src/model/flow_block/arena_impl_flow_block.rs` holds the ONE permitted match
-in `take_flow_block` (one arm per `FlowBlockType` variant — currently 16,
+in `take_flow_block` (one arm per `FlowBlockType` variant, currently 16,
 from `Sequential` to `Zync`):
 
 ```rust
@@ -161,7 +161,7 @@ pub fn replace_back_flow_block(&mut self, block: Box<dyn FlowBlock>) {
 ```
 
 Every higher-level operation (`add_node_to_flow_block`,
-`add_sub_flow_block_to_flow_block`, `build_flow_block`, ...) uses this pair —
+`add_sub_flow_block_to_flow_block`, `build_flow_block`, ...) uses this pair:
 **zero match, zero macro**. Adding a new block type requires exactly: (1) a
 new `FlowBlockType` variant, (2) a new `ArenaGroup` field + typed CRUD,
 (3) one arm in `take_flow_block`, (4) `impl FlowBlock` for the new type.
@@ -170,7 +170,7 @@ Nothing else changes.
 ### Why `get_hcp_assign` is allowed to exist
 
 The [CRUD rules](/devbook/core/factories-and-crud/) ban typed
-`get`/`get_mut` on `ModelArena` — yet `get_hcp_assign`, `get_ue_common`, and
+`get`/`get_mut` on `ModelArena`, yet `get_hcp_assign`, `get_ue_common`, and
 the `get_ncp_node`-backed queries return borrows. These are the sanctioned
 "get-style exception": the borrow targets a **trait object**, which cannot be
 expressed with take/replace_back (you cannot `take` into a `dyn` value and
@@ -180,9 +180,9 @@ dispatch files, and grow by exactly one arm per new variant.
 ### The backend mirrors the pattern
 
 `src/backends/verilog/arena_ext_vb.rs` adds two more single-match functions
-in its own `impl ModelArena` block — `take_hcp_vb(HcpIdent) -> Box<dyn
+in its own `impl ModelArena` block (`take_hcp_vb(HcpIdent) -> Box<dyn
 HcpBaseVb>` and `take_ue_vb(UpdateEventIdent) -> Box<dyn VerilogUpdateEvent>`
-— with zero-match `replace_back_*` counterparts. The emitter's recursive
+with zero-match `replace_back_*` counterparts). The emitter's recursive
 `transpile_ue` is entirely match-free. See
 [Verilog Emission](/devbook/backend/verilog-emission/).
 
@@ -200,14 +200,14 @@ impl HwComponentType {
     pub const MAN_DEP_COUNT : usize = 1;
     pub const IO_WIRE_COUNT : usize = 1;
     pub const MEM_BLK_COUNT : usize = 1;
-    // Derived — never edit directly; bump the group count above instead.
+    // Derived: never edit directly; bump the group count above instead.
     pub const COUNT         : usize = Self::UE_BOUNDARY
                                     + Self::MAN_DEP_COUNT
                                     + Self::IO_WIRE_COUNT
                                     + Self::MEM_BLK_COUNT;
 }
 
-// Length is enforced to equal UE_BOUNDARY at compile time — a mismatch won't compile.
+// Length is enforced to equal UE_BOUNDARY at compile time; a mismatch won't compile.
 pub const HW_TYPES_WITH_UE: [HwComponentType; HwComponentType::UE_BOUNDARY] = [
     HwComponentType::Reg, HwComponentType::StateReg, /* ... */
 ];
@@ -217,7 +217,7 @@ pub const ALL_HW_TYPES: [HwComponentType; HwComponentType::COUNT] = [ /* ... */ 
 ```
 
 Add a UE-supporting variant without bumping `UE_BOUNDARY` and appending it to
-`HW_TYPES_WITH_UE`, and the build fails with a length mismatch — a compile
+`HW_TYPES_WITH_UE`, and the build fails with a length mismatch: a compile
 error instead of a silent runtime omission. `ALL_HW_TYPES` also fixes the
 discriminant order, so `from_index` is a plain array lookup.
 
@@ -225,10 +225,10 @@ discriminant order, so `from_index` is a plain array lookup.
 
 The same enum drives storage layout in consumers. When a struct holds several
 categorised lists of the same handle type, the house pattern is one array
-indexed by the discriminant — not one field per type:
+indexed by the discriminant, not one field per type:
 
 ```rust
-// Module (src/model/module/module.rs) — canonical example
+// Module (src/model/module/module.rs): canonical example
 user_hws     : [Vec<HcpIdent>; HwComponentType::COUNT],
 internal_hws : [Vec<HcpIdent>; HwComponentType::COUNT],
 ```
@@ -236,13 +236,13 @@ internal_hws : [Vec<HcpIdent>; HwComponentType::COUNT],
 A single `add_*` reads the type off the ident and pushes into the right
 bucket; iteration over "all regs in this module" is one index lookup. Because
 the array length is `COUNT`, a new `HwComponentType` variant automatically
-grows every grouped array — again, no forgotten field.
+grows every grouped array. Again, no forgotten field.
 
 ## Checklist: adding a new HCP variant
 
 1. Add the `HwComponentType` variant (before `Expression` if UE-supported)
    and bump the matching group count.
-2. Append it to the matching `HW_TYPES_*` list and to `ALL_HW_TYPES` — the
+2. Append it to the matching `HW_TYPES_*` list and to `ALL_HW_TYPES`. The
    compiler enforces both.
 3. Add the `ArenaGroup` field to `ModelArena` (+ `new` **and** `reset`).
 4. Add the typed `add_/take_/replace_back_` triad and **one arm** in
@@ -251,5 +251,5 @@ grows every grouped array — again, no forgotten field.
 6. One arm in the backend's `take_hcp_vb` + an `impl HcpBaseVb` in a new
    `*_vb.rs` file.
 
-Everything else — assignment generation, routing, `transpile_ue`, all other
-HCP impls — stays untouched. That is the payoff of the single-match rule.
+Everything else (assignment generation, routing, `transpile_ue`, all other
+HCP impls) stays untouched. That is the payoff of the single-match rule.

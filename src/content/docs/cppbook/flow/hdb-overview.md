@@ -6,7 +6,7 @@ description: The HDB concept, the HDB family table, and how blocks elaborate to 
 A **Hybrid Design Block (HDB)** is Kathryn's core control-flow abstraction. Each
 HDB is a hybrid RTL/behavioral, **cycle-accurate** description of control flow:
 it orchestrates [Cycle-Considered Operations](/cppbook/core/assignments-and-expressions/)
-(CCOs — the `<<=` and `=` assignments) and nested HDBs according to its own
+(CCOs: the `<<=` and `=` assignments) and nested HDBs according to its own
 semantics. Because CCOs are user-defined operators and HDBs are composed from
 them, you specify cycle-accurate control flow entirely at the user level.
 
@@ -14,7 +14,7 @@ Every HDB elaborates to a graph of [State Nodes](/cppbook/reference/nodes/) and
 their supporting nodes. The State Node is the atomic element of the HDF state
 machine; each HDB instantiates its own State Nodes to orchestrate the internal
 nodes and define their execution conditions and connections. Writing an HDB is
-therefore not writing an FSM by hand — it is describing intent, which the model
+therefore not writing an FSM by hand. It is describing intent, which the model
 lowers to a predictable, per-cycle state machine.
 
 ## The HDB family
@@ -35,7 +35,7 @@ detail page.
 | [`zif` / `zelif` / `zelse`, `ztate` / `zcase` / `zcasedef`](/cppbook/flow/structural-rtl/) | Zero-time, combinationally-resolved **structural RTL** fallback. |
 
 Pipelines (`pip` / `zync`) are the most flexible members of the family and get
-their own chapter — see [Pipelines](/cppbook/pipelines/pip-and-zync/).
+their own chapter. See [Pipelines](/cppbook/pipelines/pip-and-zync/).
 
 ```mermaid
 flowchart TD

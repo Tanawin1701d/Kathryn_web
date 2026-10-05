@@ -12,8 +12,8 @@ and where output goes.
 `ParamReader::getKeyVal` (`src/frontEnd/cmd/paramReader.cpp`) parses each line
 by whitespace. A line is one of:
 
-- **A comment** — its first token is `;` (the whole line is skipped).
-- **A key/value** — exactly three tokens, `key = value` (the middle token must
+- **A comment**: its first token is `;` (the whole line is skipped).
+- **A key/value**: exactly three tokens, `key = value` (the middle token must
   literally be `=`).
 - Blank lines are ignored; any other shape is a fatal error, and a duplicate
   key is a fatal error.
@@ -24,7 +24,7 @@ prefix = /path/to/KOut/riscv/
 buildSimMode = gcr
 ```
 
-There are no sections and no quoting — a value is a single whitespace-delimited
+There are no sections and no quoting. A value is a single whitespace-delimited
 token.
 
 ## Common keys
@@ -38,12 +38,12 @@ Each key below is read by real code in `src/` or appears in a shipped file in
 | `prefix` | Output directory for a simulation run (read as `params["prefix"]` by the RISC-V, O3, Kride, and autoSim managers). |
 | `vcdFile` | Destination path for the VCD waveform (used by `blinkSample.cpp` and `cacheSimParams`). |
 | `profFile` | Destination path for the ZEP profiler report. |
-| `buildSimMode` | Simulator JIT stages — `g`/`c`/`r` = generate / compile / run (see [The Hybrid Simulator](/cppbook/backends/simulator/)). |
+| `buildSimMode` | Simulator JIT stages: `g`/`c`/`r` = generate / compile / run (see [The Hybrid Simulator](/cppbook/backends/simulator/)). |
 | `genFolder` | Output folder for generated Verilog (read as `genFolder` by `GenController::initEnv`). |
 | `topFileName` | Base name of the emitted top `.v` file. |
 | `topModName` | Verilog module name of the top module. |
 | `limitCycle` | Cycle limit for co-simulation runs (`stoull(params["limitCycle"])`). |
-| `workload` | Co-sim workload set — `standard` or `cpp` (`simCtrlComb.h`). |
+| `workload` | Co-sim workload set: `standard` or `cpp` (`simCtrlComb.h`). |
 
 :::note
 Other keys appear in individual files: `ioOptimize`, `extractMulFile`,
@@ -93,8 +93,8 @@ dispatch in `cfe.cpp`.
 
 ## Where to go next
 
-- [Building and running](/cppbook/getting-started/build-and-run/) — how to
+- [Building and running](/cppbook/getting-started/build-and-run/): how to
   compile the framework and invoke it with one of these files.
 - [The Hybrid Simulator](/cppbook/backends/simulator/) and
-  [The Verilog generator](/cppbook/backends/verilog-generation/) — the two
+  [The Verilog generator](/cppbook/backends/verilog-generation/): the two
   backends the keys configure.

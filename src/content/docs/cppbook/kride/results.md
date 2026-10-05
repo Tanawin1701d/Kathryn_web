@@ -18,12 +18,12 @@ into **11 categories** using a language-agnostic rule set applied identically to
 the Kathryn C++-embedded HDL and the reference RIDECORE Verilog. The scheme is
 the cross-product of two independent axes:
 
-- **Domain** — is the line about a **control** signal or a **data** signal? A
+- **Domain**: is the line about a **control** signal or a **data** signal? A
   line's domain is that of its target, decided by looking the identifier up in a
   fixed keyword list of semantic roles rather than by human judgment. (Register
   indices are DATA; rename tags, `rrfIdx`, and pointers are CTRL; op-select
   fields such as `alu_op`/`funct`/`imm_type`/`rsSel` are DATA.)
-- **Kind** — declare a hardware primitive (**HWD**), compute a value or express
+- **Kind**: declare a hardware primitive (**HWD**), compute a value or express
   control flow (**CL**), move a value without operators (**DT**), or connect an
   interface/port (**HC**).
 
@@ -55,7 +55,7 @@ flowchart TB
 
 ## Lines of code
 
-Table VI of the Kathryn paper — Kride (Kathryn) versus RIDECORE, with the headline
+Table VI of the Kathryn paper: Kride (Kathryn) versus RIDECORE, with the headline
 control-flow reduction broken out. `CTRL_HC`, the control hardware-connectivity
 category, sees the largest reduction because Hybrid Design Blocks remove the
 hand-wired control ports and handshakes.
@@ -68,14 +68,14 @@ hand-wired control ports and handshakes.
 | **TOTAL**                     | **1667**| **3894** | **57.19%** |
 
 So Kride uses 68.26%, 63.81%, and 57.19% fewer lines for control, data, and
-overall logic respectively. Kathryn does incur overhead in the PARAM category —
+overall logic respectively. Kathryn does incur overhead in the PARAM category.
 Table and Slot fields are accessed through named parameters rather than string
 literals, trading a few extra constant definitions for more readable, less
 error-prone field access.
 
 ## Synthesis (Kria KV260)
 
-Table VII — post-implementation resource utilization from Vivado on the Kria
+Table VII: post-implementation resource utilization from Vivado on the Kria
 KV260 platform.
 
 | Resource  | Kride (KRIDE) | RIDECORE (RIDE) | KRIDE vs. RIDE |
@@ -91,8 +91,8 @@ are minimally used in both designs and have negligible impact.
 
 ## Cycle accuracy
 
-Across all ten workloads, Kride and RIDECORE are **bit-exactly identical** —
-100% cycle-accurate — in both simulation and on the FPGA (Kria KV260 + Pynq),
+Across all ten workloads, Kride and RIDECORE are **bit-exactly identical**
+(100% cycle-accurate) in both simulation and on the FPGA (Kria KV260 + Pynq),
 including identical cycle counts. This is produced by the lockstep co-simulation
 harness described on the
 [Verification](/cppbook/kride/verification/) page.
@@ -106,7 +106,7 @@ Stirling 32,639; Tarai 242,444.
 :::note[Reproducing the decimals]
 The per-category counts (and their fractional values, where a mixed line is
 split across categories) are recomputable by running `countCompare.py` in the
-Kathryn repository — it is the source of truth for the exact decimals, which
+Kathryn repository. It is the source of truth for the exact decimals, which
 drift slightly with edits.
 :::
 

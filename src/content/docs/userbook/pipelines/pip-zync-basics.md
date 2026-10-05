@@ -3,17 +3,17 @@ title: Pipeline Basics
 description: Build handshaked pipelines from PipCon arbiters, pip granter blocks, and zync requester blocks.
 ---
 
-Kathryn pipelines are not inferred — you build them out of explicit handshakes.
+Kathryn pipelines are not inferred. You build them out of explicit handshakes.
 Three pieces cooperate:
 
-- **`PipCon`** — an arbiter shared by two adjacent stages. It carries the
+- **`PipCon`**: an arbiter shared by two adjacent stages. It carries the
   request/acknowledge wires of one stage boundary. `PipCon` is a thin subclass of
   the general-purpose `Arb` (see [Arbiters](/userbook/pipelines/arbiters/)), so
-  everything an arbiter can do — hold, reset, extra leaves — a `PipCon` can do too.
-- **`pip(...)`** — the *granter* half of a stage. A `pip` block's body runs when the
+  everything an arbiter can do (hold, reset, extra leaves), a `PipCon` can do too.
+- **`pip(...)`**: the *granter* half of a stage. A `pip` block's body runs when the
   stage's input arbiter grants it. Think of it as "this stage fires when work
   arrives".
-- **`zync(...)`** — the *requester* half. A `zync` block raises a request on the
+- **`zync(...)`**: the *requester* half. A `zync` block raises a request on the
   *next* boundary's arbiter and completes when that arbiter acknowledges. Its body
   holds the stage's actual work (the register assignments).
 
@@ -39,10 +39,10 @@ flowchart LR
 
 The two ends of the chain are closed off with the `auto_req` / `auto_ack` flags:
 
-- `pip(arb0, auto_req=True)` — the first stage has no upstream producer, so its
+- `pip(arb0, auto_req=True)`: the first stage has no upstream producer, so its
   leaf on `arb0` is *request-locked*: it is always requesting, and the stage fires
   whenever the arbiter grants.
-- `zync(arb3, auto_ack=True)` — the last stage has no downstream consumer, so its
+- `zync(arb3, auto_ack=True)`: the last stage has no downstream consumer, so its
   leaf on `arb3` is *acknowledge-locked*: its hand-off is always granted
   immediately.
 
@@ -52,14 +52,14 @@ The two ends of the chain are closed off with the `auto_req` / `auto_ack` flags:
 pip(meta, name=None, *, auto_restart=False, priority=None, auto_req=False)
 ```
 
-`meta` must be a `PipCon` — passing a plain `Arb` or anything else raises
+`meta` must be a `PipCon`. Passing a plain `Arb` or anything else raises
 `TypeError`. When the block is created, the host adds the block's leaf to that
 arbiter:
 
 | Option | Meaning |
 | --- | --- |
 | `priority` | Arbitration priority of this block's leaf on the arbiter (larger value wins; `None` uses the default). |
-| `auto_req` | `False` (default) adds a normal leaf; `True` request-locks the leaf so the stage is always contending — use it on the source stage of a chain. |
+| `auto_req` | `False` (default) adds a normal leaf; `True` request-locks the leaf so the stage is always contending. Use it on the source stage of a chain. |
 | `auto_restart` | Routes the arbiter's user reset into the block's *start* signal, so a reset re-launches the pipeline instead of clearing it. See [Flush & Hazards](/userbook/pipelines/flush-and-hazards/). |
 
 `pip` is a *complex* block: it cannot own assignments directly, so an inner
@@ -70,7 +70,7 @@ put a bare `zync`, a `seq`, or conditionals directly inside it.
 
 A `pip`'s body is not limited to one bare `zync`. Because `pip` auto-opens a
 skeleton, its body can hold **any** flow block nested however the stage's
-logic needs — `seq`, `par`, conditionals (`cif`/`sif`/`zif`), loops, waits,
+logic needs: `seq`, `par`, conditionals (`cif`/`sif`/`zif`), loops, waits,
 and one or more `zync` blocks. A stage that does local work before handing
 off, or that routes to one of several downstream consumers, nests several
 blocks inside one `pip`:
@@ -78,7 +78,7 @@ blocks inside one `pip`:
 ```python
 with pip(self.pip_cons[0], auto_req=True):
     with seq():
-        self.tmp |= self.a + self.b          # local work — still this one stage
+        self.tmp |= self.a + self.b          # local work, still this one stage
         with zif(self.route_left):
             with zync(self.pip_cons[1]):
                 self.x |= self.tmp           # hand off left
@@ -87,7 +87,7 @@ with pip(self.pip_cons[0], auto_req=True):
                 self.x |= self.tmp           # hand off right
 ```
 
-Every piece here — `seq`, `zif`/`zelse`, `zync` — is an ordinary flow block;
+Every piece here (`seq`, `zif`/`zelse`, `zync`) is an ordinary flow block;
 `pip` does not restrict which ones may nest inside it. See
 [Conditionals](/userbook/flow/conditionals/) for `zif`/`zelse`, and
 [Fanout](/userbook/pipelines/fanout/) for a fully worked multi-consumer example
@@ -115,9 +115,9 @@ A bind's `cond` gates both its request (`state_exit & cond`) and its grant term
 | --- | --- |
 | `mode` | How multiple binds' grants combine: `"any"` (default, also `"some"`) fires when **any** bind's `ack & cond` is high; `"all"` fires only when **every** bind's is high. For a single bind the two coincide. |
 | `priority` | Default leaf priority for binds that don't pin their own. |
-| `auto_ack` | `True` acknowledge-locks every bind's leaf (always granted) — use it on the sink end of a chain. |
+| `auto_ack` | `True` acknowledge-locks every bind's leaf (always granted). Use it on the sink end of a chain. |
 
-Multi-arbiter binds are how one stage feeds several consumers — see
+Multi-arbiter binds are how one stage feeds several consumers. See
 [Fanout](/userbook/pipelines/fanout/).
 
 ## A complete three-stage pipeline
@@ -151,17 +151,17 @@ class three_stage(Module):
         self.b.reset(0)
         self.c.reset(0)
 
-        # stage 1 — source end: always requesting on arb0
+        # stage 1, source end: always requesting on arb0
         with pip(self.pip_cons[0], auto_req=True):
             with zync(self.pip_cons[1]):
                 self.a |= self.a + self.v
 
-        # stage 2 — granted by arb1, hands off on arb2
+        # stage 2: granted by arb1, hands off on arb2
         with pip(self.pip_cons[1]):
             with zync(self.pip_cons[2]):
                 self.b |= self.a
 
-        # stage 3 — sink end: hand-off on arb3 is always granted
+        # stage 3, sink end: hand-off on arb3 is always granted
         with pip(self.pip_cons[2]):
             with zync(self.pip_cons[3], auto_ack=True):
                 self.c |= self.b
@@ -170,7 +170,7 @@ class three_stage(Module):
 Reading one stage aloud: *"when arb1 grants me (`pip`), request arb2, and on the
 cycle arb2 acknowledges (`zync`), latch `b <= a`."* Because stage 1's `zync` and
 stage 2's `pip` sit on the same `PipCon`, the grant of one stage feeds the
-request of the next — no manual valid/ready wiring anywhere.
+request of the next, with no manual valid/ready wiring anywhere.
 
 Adjacent stages sharing one `PipCon` means the hand-off and the launch are the same event:
 
@@ -201,13 +201,13 @@ The invariants the accompanying test bench asserts are worth internalising:
 - `a` climbs monotonically once flowing (it latches `a + 1` on every grant).
 - `b` tracks `a` and `c` tracks `b`, each one stage behind, so
   `a >= b >= c` holds at every sample.
-- While master reset is held, every register is pinned at its reset value 0 —
-  reset writes dominate all pipeline writes (see
+- While master reset is held, every register is pinned at its reset value 0.
+  Reset writes dominate all pipeline writes (see
   [Write Priority](/userbook/priority/write-priority/)).
 
 :::caution
 As of writing, this baseline model builds and emits Verilog but does not yet
-*flow* in simulation — a one-cycle bootstrap race keeps stages 2 and 3 from
+*flow* in simulation. A one-cycle bootstrap race keeps stages 2 and 3 from
 arming, so `a`/`b`/`c` stay at 0. The test suite encodes the **intended**
 behaviour above and is expected to pass once the handshake bootstrap fix lands.
 :::

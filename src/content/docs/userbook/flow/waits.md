@@ -17,7 +17,7 @@ two statements of a `seq`, a wait becomes one (multi-cycle) step of the chain.
 
 ## Example
 
-Adapted from `tc11_wait` — both waits in one sequence:
+Adapted from `tc11_wait`: both waits in one sequence:
 
 ```python
 class tc11_wait(Module):
@@ -43,7 +43,7 @@ class tc11_wait(Module):
 ```
 
 With `go` held low, the flow latches `x <= 1`, sits in the `sywait` for its
-fixed stall, latches `x <= 2`, then parks in the `scwait` indefinitely — the
+fixed stall, latches `x <= 2`, then parks in the `scwait` indefinitely. The
 `tc11` testbench confirms `x` is still 2 after many extra clocks. The moment
 `go` goes high, the wait releases and `x <= 3` latches on a following edge.
 
@@ -59,7 +59,7 @@ stateDiagram-v2
     s3 --> [*]
 ```
 
-## `sywait` — fixed cycle wait
+## `sywait`: fixed cycle wait
 
 `sywait(n)` inserts an `n`-cycle stall between the previous and next step. It
 needs no signals: the compiler generates a small down-counting shift/count
@@ -77,16 +77,16 @@ end
 ```
 
 The `tc11` testbench pins the behavior down: after `x` latches 1, it must hold
-that value across the whole stall before it is allowed to become 2 — the wait
+that value across the whole stall before it is allowed to become 2. The wait
 genuinely delays the next assignment rather than just delaying its enable.
 
 Use it for fixed-latency alignment: waiting out a known memory or DSP latency,
 or padding one `seq` so it lines up with a sibling branch.
 
-## `scwait` — condition wait
+## `scwait`: condition wait
 
 `scwait(cond)` stalls until `cond` reads 1. The condition is any 1-bit
-`SignalRef` — an input wire, a comparison such as `self.cnt == self.limit`, or
+`SignalRef`: an input wire, a comparison such as `self.cnt == self.limit`, or
 a bit-slice like `flags[0]`. Following the naming convention, the `sc-` check
 is sequential: the flow holds in the wait state and moves on via a clock edge
 once the condition is seen high, as in `sif`/`swhile`.
@@ -98,7 +98,7 @@ with seq():
     self.data |= self.bus_in    # safe: ack has been seen high
 ```
 
-If the condition never rises, the flow stays parked forever — there is no
+If the condition never rises, the flow stays parked forever. There is no
 timeout. Combine an `scwait` with surrounding logic (or bound the protocol at
 the other end) if a hang would be unacceptable.
 
@@ -111,7 +111,7 @@ edge semantics, derive an edge-detect signal first and wait on that.
 ## Rules
 
 - Waits accept **no body**: no sub-blocks, no assignments inside. Trying to
-  nest anything in them is a build error — they are statements, not scopes.
+  nest anything in them is a build error. They are statements, not scopes.
 - `sywait(n)` takes a plain Python `int`, fixed at build time. For a
   data-dependent delay, use `scwait` on a comparison against a counter
   register instead.
@@ -121,10 +121,10 @@ edge semantics, derive an edge-detect signal first and wait on that.
 
 ## Related pages
 
-- [Sequential & Parallel](/userbook/flow/seq-and-par/) — how a wait slots into
+- [Sequential & Parallel](/userbook/flow/seq-and-par/): how a wait slots into
   the `seq` state chain.
-- [Loops](/userbook/flow/loops/) — `swhile`/`cwhile` when you need to *do*
+- [Loops](/userbook/flow/loops/): `swhile`/`cwhile` when you need to *do*
   something while waiting.
-- [Pipelines](/userbook/pipelines/pip-zync-basics/) — handshake-style
+- [Pipelines](/userbook/pipelines/pip-zync-basics/): handshake-style
   synchronization between concurrent flows, which is usually a better fit than
   `scwait` for producer/consumer coupling.

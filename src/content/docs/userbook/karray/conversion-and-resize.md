@@ -5,7 +5,7 @@ description: Karray-to-karray copies, field pairing rules, automatic assignment-
 
 This page covers moving data *between* structures: copying one Karray element
 into another, what happens when an assignment source's width does not match its
-destination, and — as the running worked example — the register-file pattern
+destination, and (as the running worked example) the register-file pattern
 from `tc29_karray_regfile`.
 
 ## Karray-to-karray assignment
@@ -39,7 +39,7 @@ The rules:
   There are no ranges, so there is no shape matching to get wrong.
 - **Fields pair by name + width.** Here `valid` and `data` copy across.
   `note` (source-only) and `tag` (destination-only) have no partner, so they
-  are **skipped — and a Python warning fires** naming the skipped destination
+  are **skipped, and a Python warning fires** naming the skipped destination
   fields. A skipped destination field keeps whatever value it already had.
   If *no* field pairs at all, the assignment is a `ValueError`.
 - **Bundle fields pair structurally.** A bundle is already flat by the time
@@ -47,7 +47,7 @@ The rules:
   needs to know the fields came from a `kaf(Vec2)`
   ([Element Records](/userbook/karray/records/)).
 - **The operator follows the destination's backing**: `|=` for reg-backed,
-  `*=` for wire-backed — a runtime-selected destination must be reg-backed, as
+  `*=` for wire-backed. A runtime-selected destination must be reg-backed, as
   always ([Dynamic Writes](/userbook/karray/dynamic-writes/)).
 
 Fields pair by name and width; unpaired fields on either side are skipped:
@@ -80,13 +80,13 @@ folds one dimension with a max-by-data reduce and muxes another. Exactly one
 destination element takes the value; the guarded neighbours keep theirs.
 
 Whole-array shorthand also works when the shapes are the same rank and every
-dimension is meant to be taken as one element — but in practice you index both
+dimension is meant to be taken as one element, but in practice you index both
 sides explicitly, which is what the examples above do.
 
 ## Assignment-source auto-resize
 
-Whenever any assignment's source width differs from its destination — plain
-signals and Karray fields alike — the connector sanitizes the source rather
+Whenever any assignment's source width differs from its destination (plain
+signals and Karray fields alike), the connector sanitizes the source rather
 than erroring:
 
 | Mismatch | Behaviour |
@@ -114,17 +114,17 @@ flowchart TB
 
 :::caution
 Each implicit resize raises a **Python warning** naming both widths and the
-destination — `"assignment source (8 bits) is wider than destination
+destination: `"assignment source (8 bits) is wider than destination
 'REG_trunc_…' (4 bits); MSBs dropped to fit"`, or the matching
 `"zero-extended (unsigned) to fit"`. The design still builds and the masked
 semantics are well defined, but treat the warnings as a prompt to check your
-widths — silent truncation is the classic RTL bug. `tc19_asm_resize` pins down
+widths. Silent truncation is the classic RTL bug. `tc19_asm_resize` pins down
 both behaviours in simulation and asserts the warnings fire exactly once each.
 :::
 
 Note that k2k field pairing is **exact on width**, so it never resizes: a
 same-named field of a different width simply does not pair and is reported as
-skipped. Resizing only happens on scalar sources — a signal, an int, or a
+skipped. Resizing only happens on scalar sources: a signal, an int, or a
 `{field: source}` map entry.
 
 ## Worked example: a tiny register file
@@ -157,11 +157,11 @@ class tc29_karray_regfile(Module):
         self.o_data.reset(0)
 
         with seq():
-            # entry 0 — field-wise writes into the per-field regs
+            # entry 0: field-wise writes into the per-field regs
             self.rf[0].valid |= self.c_valid
             self.rf[0].data  |= self.c_data
 
-            # entry 1 — whole-element write; each named source lands on its field
+            # entry 1: whole-element write; each named source lands on its field
             self.rf[1] |= {"valid": self.c_valid, "data": self.c_data}
 
             # read entry 0 back out through the output regs
@@ -169,7 +169,7 @@ class tc29_karray_regfile(Module):
             self.o_data  |= self.rf[0].data
 ```
 
-Emitted per (element, field) — one register and one guarded clocked write each:
+Emitted per (element, field), one register and one guarded clocked write each:
 
 ```verilog
 reg   REG_rf_E0_valid_6184;
