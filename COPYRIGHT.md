@@ -14,11 +14,10 @@ readable does not grant any license to copy, redistribute, republish, mirror,
 translate, or create derivative works from its contents, in whole or in part.
 
 That covers the prose and diagrams under `src/content/docs/`, the figure
-sources under `figsrc/` and `src/assets/`, and the manuscript preprint under
-`public/papers/`.
+sources under `figsrc/` and `src/assets/`.
 
-The preprint in `public/papers/Kathryn.pdf` corresponds to a manuscript under
-review; copyright in the final published article may transfer to its publisher.
+The Kathryn paper is published in IEEE TCAD
+(doi:10.1109/TCAD.2026.3738973) and is not part of this repository.
 
 ## What you may do without asking
 
@@ -42,4 +41,4 @@ https://tanawin1701d.github.io/Kathryn_web/), it is unauthorized.
 Corrections and contributions are welcome via issues and pull requests on the
 Kathryn repository: https://github.com/Tanawin1701d/Kathryn
 
-For permission requests, contact the authors at the address on the manuscript.
+For permission requests, contact the authors at the address on the published paper.
