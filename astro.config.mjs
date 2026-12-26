@@ -25,6 +25,15 @@ export const LINKS = {
 // ---------------------------------------------------------------------------
 const BASE = process.env.KAT_BASE ?? '';
 
+// Top-of-page notice for the old GitHub Pages mirror.
+const MIGRATION_BANNER_JS = `document.addEventListener('DOMContentLoaded', () => {
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'note');
+  bar.style.cssText = 'background:#854F0B;color:#fff;padding:.6rem 1rem;text-align:center;font:500 .95rem/1.4 ui-sans-serif,system-ui,sans-serif';
+  bar.innerHTML = 'This mirror is migrating. Kathryn now lives in the <a style="color:#fff;text-decoration:underline" href="https://github.com/karch-org">karch-org</a> GitHub organization. Read the docs at <a style="color:#fff;text-decoration:underline" href="https://www.kathryn-tools.org/">kathryn-tools.org</a>.';
+  document.body.prepend(bar);
+});`;
+
 // https://astro.build/config
 export default defineConfig({
   // Deployed at the root of kathryn-tools.org (Cloudflare Pages); `base` is
@@ -87,6 +96,8 @@ export default defineConfig({
         { tag: 'script', attrs: { src: `${BASE}/scripts/sidebar-autoscroll.js`, defer: true } },
         // Pan & zoom for every rendered mermaid diagram.
         { tag: 'script', attrs: { src: `${BASE}/scripts/diagram-pan-zoom.js`, defer: true } },
+        // Migration banner, mirror build only: this repo moved to karch-org.
+        ...(BASE ? [{ tag: 'script', content: MIGRATION_BANNER_JS }] : []),
       ],
       expressiveCode: {
         themes: ['github-dark', 'vitesse-light'],

@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This repository has moved to [karch-org/Kathryn_web](https://github.com/karch-org/Kathryn_web).**
+> The site stays at https://kathryn-tools.org.
+> This copy is archived and no longer updated.
+
 # Kathryn website
 
 Documentation and presentation site for the
